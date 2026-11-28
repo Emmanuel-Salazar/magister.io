@@ -10,10 +10,12 @@ using namespace Magisterio;
 Menu::Menu()
     : visivel(true),
     confirmandoSaida(false),
+    mostrandoFimFase1(false),
     telaAtual(TelaMenu::Principal),
     opcaoSelecionada(0),
     opcaoJogadores(0),
     opcaoConfirmacao(0),
+    opcaoFimFase1(1),
     pedindoDoisJogadores(false),
     campoNomeAtivo(0),
     nomeJogador1(""),
@@ -37,6 +39,8 @@ Menu::Menu()
     caixaConfirmacao({ 580.f, 270.f }),
     botaoRecusar({ 220.f, 80.f }),
     botaoAceitar({ 220.f, 80.f }),
+    botaoVoltarMenuFase1({ 220.f, 80.f }),
+    botaoSeguirFase2({ 220.f, 80.f }),
     pJogo(nullptr),
     Ente()
 {
@@ -84,7 +88,6 @@ Menu::Menu()
     caixaRanking.setOutlineColor(sf::Color(70, 70, 90));
     botaoVoltarRanking.setPosition({ 250.f, 475.f });
 
-    // Modal de confirmacao de saida
     fundoConfirmacao.setPosition({ 0.f, 0.f });
     fundoConfirmacao.setFillColor(sf::Color(0, 0, 0, 180));
 
@@ -95,6 +98,9 @@ Menu::Menu()
 
     botaoRecusar.setPosition({ 150.f, 320.f });
     botaoAceitar.setPosition({ 430.f, 320.f });
+
+    botaoVoltarMenuFase1.setPosition({ 150.f, 320.f });
+    botaoSeguirFase2.setPosition({ 430.f, 320.f });
 
     if (!fonte.openFromFile("assets/arial.ttf") &&
         !fonte.openFromFile("C:/Windows/Fonts/arial.ttf"))
@@ -165,7 +171,6 @@ Menu::Menu()
     textoVoltarRanking->setFillColor(sf::Color::White);
     centralizarNoBotao(*textoVoltarRanking, botaoVoltarRanking);
 
-    // Textos do modal de confirmacao
     textoTituloConfirmacao.emplace(fonte, sf::String("SAIR PARA O MENU?"), 30);
     textoTituloConfirmacao->setFillColor(sf::Color::White);
     sf::FloatRect boundsTitulo = textoTituloConfirmacao->getLocalBounds();
@@ -189,6 +194,30 @@ Menu::Menu()
     textoAceitar.emplace(fonte, sf::String("ACEITAR"), 30);
     textoAceitar->setFillColor(sf::Color::White);
     centralizarNoBotao(*textoAceitar, botaoAceitar);
+
+    textoTituloFimFase1.emplace(fonte, sf::String(L"FASE 1 CONCLU\u00CDDA!"), 30);
+    textoTituloFimFase1->setFillColor(sf::Color(255, 220, 90));
+    sf::FloatRect boundsTitF1 = textoTituloFimFase1->getLocalBounds();
+    textoTituloFimFase1->setPosition({
+        400.f - (boundsTitF1.size.x / 2.f) - boundsTitF1.position.x,
+        195.f
+    });
+
+    textoAvisoFimFase1.emplace(fonte, sf::String(L"Deseja seguir para a Fase 2?"), 19);
+    textoAvisoFimFase1->setFillColor(sf::Color(200, 200, 215));
+    sf::FloatRect boundsAvisoF1 = textoAvisoFimFase1->getLocalBounds();
+    textoAvisoFimFase1->setPosition({
+        400.f - (boundsAvisoF1.size.x / 2.f) - boundsAvisoF1.position.x,
+        255.f
+    });
+
+    textoVoltarMenuFase1.emplace(fonte, sf::String("MENU"), 30);
+    textoVoltarMenuFase1->setFillColor(sf::Color::White);
+    centralizarNoBotao(*textoVoltarMenuFase1, botaoVoltarMenuFase1);
+
+    textoSeguirFase2.emplace(fonte, sf::String("FASE 2"), 30);
+    textoSeguirFase2->setFillColor(sf::Color::White);
+    centralizarNoBotao(*textoSeguirFase2, botaoSeguirFase2);
 
     executar();
 }
@@ -774,4 +803,108 @@ void Menu::desenharConfirmacao(sf::RenderWindow& destino)
         destino.draw(*textoRecusar);
     if (textoAceitar.has_value())
         destino.draw(*textoAceitar);
+}
+
+void Menu::mostrarFimFase1()
+{
+    mostrandoFimFase1 = true;
+    opcaoFimFase1 = 1;
+
+    if (textoAvisoFimFase1.has_value()) {
+        textoAvisoFimFase1->setString(sf::String(L"Deseja seguir para a Fase 2?"));
+        sf::FloatRect boundsAviso = textoAvisoFimFase1->getLocalBounds();
+        textoAvisoFimFase1->setPosition({
+            400.f - (boundsAviso.size.x / 2.f) - boundsAviso.position.x,
+            255.f
+        });
+    }
+}
+
+void Menu::ocultarFimFase1()
+{
+    mostrandoFimFase1 = false;
+}
+
+bool Menu::estaMostrandoFimFase1() const
+{
+    return mostrandoFimFase1;
+}
+
+OpcaoMenu Menu::processarEventoFimFase1(const sf::Event& evento)
+{
+    if (!mostrandoFimFase1)
+        return OpcaoMenu::Nenhuma;
+
+    if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>())
+    {
+        if (tecla->code == sf::Keyboard::Key::Left || tecla->code == sf::Keyboard::Key::A)
+            opcaoFimFase1 = 0;
+        else if (tecla->code == sf::Keyboard::Key::Right || tecla->code == sf::Keyboard::Key::D)
+            opcaoFimFase1 = 1;
+        else if (tecla->code == sf::Keyboard::Key::Enter)
+            return opcaoFimFase1 == 1 ? OpcaoMenu::AvancarFase2 : OpcaoMenu::VoltarMenuFaseConcluida;
+        else if (tecla->code == sf::Keyboard::Key::Escape)
+            return OpcaoMenu::VoltarMenuFaseConcluida;
+    }
+
+    if (const auto* movimento = evento.getIf<sf::Event::MouseMoved>())
+    {
+        sf::Vector2f posMouse(
+            static_cast<float>(movimento->position.x),
+            static_cast<float>(movimento->position.y)
+        );
+
+        if (botaoVoltarMenuFase1.getGlobalBounds().contains(posMouse))
+            opcaoFimFase1 = 0;
+        else if (botaoSeguirFase2.getGlobalBounds().contains(posMouse))
+            opcaoFimFase1 = 1;
+    }
+
+    if (const auto* clique = evento.getIf<sf::Event::MouseButtonPressed>())
+    {
+        if (clique->button == sf::Mouse::Button::Left)
+        {
+            sf::Vector2f posMouse(
+                static_cast<float>(clique->position.x),
+                static_cast<float>(clique->position.y)
+            );
+
+            if (botaoVoltarMenuFase1.getGlobalBounds().contains(posMouse))
+            {
+                opcaoFimFase1 = 0;
+                return OpcaoMenu::VoltarMenuFaseConcluida;
+            }
+            else if (botaoSeguirFase2.getGlobalBounds().contains(posMouse))
+            {
+                opcaoFimFase1 = 1;
+                return OpcaoMenu::AvancarFase2;
+            }
+        }
+    }
+
+    return OpcaoMenu::Nenhuma;
+}
+
+void Menu::desenharFimFase1(sf::RenderWindow& destino)
+{
+    if (!mostrandoFimFase1)
+        return;
+
+    destino.draw(fundoConfirmacao);
+    destino.draw(caixaConfirmacao);
+
+    botaoVoltarMenuFase1.setFillColor(opcaoFimFase1 == 0 ? sf::Color::Red : sf::Color(70, 70, 90));
+    botaoSeguirFase2.setFillColor(opcaoFimFase1 == 1 ? sf::Color::Green : sf::Color(70, 70, 90));
+
+    destino.draw(botaoVoltarMenuFase1);
+    destino.draw(botaoSeguirFase2);
+
+    if (textoTituloFimFase1.has_value())
+        destino.draw(*textoTituloFimFase1);
+    if (textoAvisoFimFase1.has_value())
+        destino.draw(*textoAvisoFimFase1);
+    if (textoVoltarMenuFase1.has_value())
+        destino.draw(*textoVoltarMenuFase1);
+    if (textoSeguirFase2.has_value())
+        destino.draw(*textoSeguirFase2);
 }

@@ -49,7 +49,24 @@ void Magisterio::Jogo::iniciarFase(int numFase, bool modoDoisJogadores)
 	faseAtual->setJogadores(&jogadorUm, doisJogadores ? &jogadorDois : nullptr);
 
 	menu.ocultar();
+	menu.ocultarFimFase1();
 	menuAtivo = false;
+	relogio.restart();
+}
+
+void Magisterio::Jogo::avancarParaFase2()
+{
+	faseSelecionada = 2;
+	faseAtual = &faseSegunda;
+
+	jogadorUm.prepararProximaFase();
+	if (doisJogadores)
+		jogadorDois.prepararProximaFase();
+
+	faseAtual->reiniciar();
+	faseAtual->setJogadores(&jogadorUm, doisJogadores ? &jogadorDois : nullptr);
+
+	menu.ocultarFimFase1();
 	relogio.restart();
 }
 
@@ -144,6 +161,25 @@ void Magisterio::Jogo::executar()
 					break;
 				}
 			}
+			else if (menu.estaMostrandoFimFase1())
+			{
+				switch (menu.processarEventoFimFase1(*event))
+				{
+				case OpcaoMenu::AvancarFase2:
+					avancarParaFase2();
+					break;
+				case OpcaoMenu::VoltarMenuFaseConcluida:
+					registrarRanking();
+					menu.ocultarFimFase1();
+					jogadorUm.resetar();
+					jogadorDois.resetar();
+					menu.mostrar();
+					menuAtivo = true;
+					break;
+				default:
+					break;
+				}
+			}
 			else if (menu.estaConfirmandoSaida())
 			{
 				switch (menu.processarEventoConfirmacao(*event))
@@ -191,7 +227,7 @@ void Magisterio::Jogo::executar()
 			}
 		}
 
-		if (!menuAtivo && !menu.estaConfirmandoSaida()) {
+		if (!menuAtivo && !menu.estaConfirmandoSaida() && !menu.estaMostrandoFimFase1()) {
 			relogio.restart();
 
 			if (jogadorUm.getNumVidas() > 0)
@@ -207,12 +243,24 @@ void Magisterio::Jogo::executar()
 			                   (!doisJogadores || jogadorDois.getNumVidas() <= 0);
 			bool faseConcluida = (faseAtual != nullptr && !faseAtual->temInimigosVivos());
 
-			if (todosMortos || faseConcluida) {
+			if (todosMortos) {
 				registrarRanking();
 				jogadorUm.resetar();
 				jogadorDois.resetar();
 				menu.mostrar();
 				menuAtivo = true;
+			}
+			else if (faseConcluida) {
+				if (faseSelecionada == 1) {
+					menu.mostrarFimFase1();
+				}
+				else {
+					registrarRanking();
+					jogadorUm.resetar();
+					jogadorDois.resetar();
+					menu.mostrar();
+					menuAtivo = true;
+				}
 			}
 		}
 
@@ -236,6 +284,8 @@ void Magisterio::Jogo::executar()
 
 			if (menu.estaConfirmandoSaida())
 				menu.desenharConfirmacao(*janela);
+			else if (menu.estaMostrandoFimFase1())
+				menu.desenharFimFase1(*janela);
 		}
 
 		janela->display();

@@ -39,38 +39,45 @@ void SenhorTemebroso::perseguir() {
     if (dt > 0.05f)
         dt = 0.05f;
 
-    if (!pAlvo)
-        return;
-
     sf::Vector2f posMago = getCoordenada();
-    sf::Vector2f posAlvo = pAlvo->getCoordenada();
 
-    float centroMagoX = posMago.x + (largura * 0.5f);
-    float centroAlvoX = posAlvo.x + 28.f;
-    float dx = centroAlvoX - centroMagoX;
-    float dy = posAlvo.y - posMago.y;
-    float dist = std::hypot(dx, dy);
+    if (pAlvo) {
+        sf::Vector2f posAlvo = pAlvo->getCoordenada();
 
-    if (!ativo) {
-        if (dist <= distanciaAtivacao) {
+        float centroMagoX = posMago.x + (largura * 0.5f);
+        float centroAlvoX = posAlvo.x + 28.f;
+        float dx = centroAlvoX - centroMagoX;
+        float dy = posAlvo.y - posMago.y;
+        float dist = std::hypot(dx, dy);
+
+        if (!ativo && dist <= distanciaAtivacao) {
             ativo = true;
             relogioDisparo.restart();
         }
-        return;
+
+        if (ativo) {
+            if (dx > 10.f) {
+                posMago.x += velocidade * dt;
+            }
+            else if (dx < -10.f) {
+                posMago.x -= velocidade * dt;
+            }
+        }
     }
 
-    if (dx > 10.f) {
-        posMago.x += velocidade * dt;
-    }
-    else if (dx < -10.f) {
-        posMago.x -= velocidade * dt;
-    }
+    velY += gravidade * dt;
+    posMago.y += velY * dt;
 
     if (posMago.x < limiteMinX) {
         posMago.x = limiteMinX;
     }
     else if (posMago.x + largura > limiteMaxX) {
         posMago.x = limiteMaxX - largura;
+    }
+
+    if (posMago.y + altura >= 585.f) {
+        posMago.y = 585.f - altura;
+        velY = 0.f;
     }
 
     setCoordenada(posMago);

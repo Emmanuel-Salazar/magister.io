@@ -21,7 +21,9 @@ namespace Magisterio {
         Iniciar1Jogador,
         Iniciar2Jogadores,
         ConfirmarSaida,
-        CancelarSaida
+        CancelarSaida,
+        VoltarMenuFaseConcluida,
+        AvancarFase2
     };
 
     enum class TelaMenu {
@@ -36,10 +38,12 @@ namespace Magisterio {
         Jogo* pJogo;
         bool visivel;
         bool confirmandoSaida;
+        bool mostrandoFimFase1;
         TelaMenu telaAtual;
         unsigned int opcaoSelecionada;
         unsigned int opcaoJogadores;
         unsigned int opcaoConfirmacao; // 0 = Recusar (esquerda), 1 = Aceitar (direita)
+        unsigned int opcaoFimFase1;
         bool pedindoDoisJogadores;
         int campoNomeAtivo; // 0 = Jogador 1, 1 = Jogador 2
         std::string nomeJogador1;
@@ -81,7 +85,6 @@ namespace Magisterio {
         std::optional<sf::Text> textoTituloRanking;
         std::optional<sf::Text> textoVoltarRanking;
 
-        // Modal de confirmacao de saida (ESC)
         sf::RectangleShape fundoConfirmacao;
         sf::RectangleShape caixaConfirmacao;
         sf::RectangleShape botaoRecusar;
@@ -91,6 +94,13 @@ namespace Magisterio {
         std::optional<sf::Text> textoAvisoConfirmacao;
         std::optional<sf::Text> textoRecusar;
         std::optional<sf::Text> textoAceitar;
+
+        sf::RectangleShape botaoVoltarMenuFase1;
+        sf::RectangleShape botaoSeguirFase2;
+        std::optional<sf::Text> textoTituloFimFase1;
+        std::optional<sf::Text> textoAvisoFimFase1;
+        std::optional<sf::Text> textoVoltarMenuFase1;
+        std::optional<sf::Text> textoSeguirFase2;
 
         sf::Font fonte;
 
@@ -117,6 +127,12 @@ namespace Magisterio {
         bool estaConfirmandoSaida() const;
         OpcaoMenu processarEventoConfirmacao(const sf::Event& evento);
         void desenharConfirmacao(sf::RenderWindow& destino);
+
+        void mostrarFimFase1();
+        void ocultarFimFase1();
+        bool estaMostrandoFimFase1() const;
+        OpcaoMenu processarEventoFimFase1(const sf::Event& evento);
+        void desenharFimFase1(sf::RenderWindow& destino);
     };
 }
 #endif

@@ -4,7 +4,6 @@
 #define _PROJETIL_HPP_
 
 #include "Entidade.hpp"
-#include <string>
 
 namespace Magisterio::Entidades::Personagens {
 	class Jogador;
@@ -17,6 +16,8 @@ namespace Magisterio::Entidades {
 		bool ativo;
 		bool doJogador;
 		float velocidadeX;
+		float velocidadeY;
+		const float gravidade;
 		int dano;
 		Personagens::Jogador* pDono;
 

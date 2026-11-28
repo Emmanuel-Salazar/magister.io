@@ -68,6 +68,7 @@ namespace Magisterio::Entidades::Personagens {
 		float getVelocidadePadrao() const;
 		void resetarVelocidade();
 		void resetar();
+		void prepararProximaFase();
 		void reiniciarRelogio();
 
 		bool getNoChao() const;

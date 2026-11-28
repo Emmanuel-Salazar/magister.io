@@ -188,26 +188,23 @@ void GerenciadorColisoes::atualizar(ListaEntidades& entidades)
 		if (!pInim || pInim->getNumVidas() <= 0)
 			continue;
 
-		if (Goblin* pGoblin = dynamic_cast<Goblin*>(pInim))
+		for (auto* pObst : LOs)
 		{
-			for (auto* pObst : LOs)
+			if (pObst && pObst->getSolido() && verificarColisao(pInim, pObst))
 			{
-				if (pObst && pObst->getSolido() && verificarColisao(pGoblin, pObst))
+				sf::Sprite* sI = pInim->getFigura();
+				sf::Sprite* sO = pObst->getFigura();
+				if (sI && sO)
 				{
-					sf::Sprite* sG = pGoblin->getFigura();
-					sf::Sprite* sO = pObst->getFigura();
-					if (sG && sO)
+					sf::FloatRect bI = sI->getGlobalBounds();
+					sf::FloatRect bO = sO->getGlobalBounds();
+					auto inter = bI.findIntersection(bO);
+					if (inter && inter->size.y <= inter->size.x && bI.position.y < bO.position.y && pInim->getVelY() >= 0.f)
 					{
-						sf::FloatRect bG = sG->getGlobalBounds();
-						sf::FloatRect bO = sO->getGlobalBounds();
-						auto inter = bG.findIntersection(bO);
-						if (inter && inter->size.y <= inter->size.x && bG.position.y < bO.position.y && pGoblin->getVelY() >= 0.f)
-						{
-							sf::Vector2f pos = pGoblin->getCoordenada();
-							pos.y -= inter->size.y;
-							pGoblin->setCoordenada(pos);
-							pGoblin->setVelY(0.f);
-						}
+						sf::Vector2f pos = pInim->getCoordenada();
+						pos.y -= inter->size.y;
+						pInim->setCoordenada(pos);
+						pInim->setVelY(0.f);
 					}
 				}
 			}

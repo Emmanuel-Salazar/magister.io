@@ -46,6 +46,9 @@ void Esqueleto::executar() {
     sf::Vector2f pos = getCoordenada();
     pos.x += velocidade * dt;
 
+    velY += gravidade * dt;
+    pos.y += velY * dt;
+
     if (pos.x < limiteMinX) {
         pos.x = limiteMinX;
         if (velocidade < 0.f)
@@ -57,6 +60,11 @@ void Esqueleto::executar() {
             pos.x = limiteMinX;
         if (velocidade > 0.f)
             velocidade = -velocidade;
+    }
+
+    if (pos.y + altura >= 585.f) {
+        pos.y = 585.f - altura;
+        velY = 0.f;
     }
 
     setCoordenada(pos);

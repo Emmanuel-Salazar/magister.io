@@ -36,6 +36,7 @@ namespace Magisterio {
 		std::vector<RegistroRanking> ranking;
 
 		void iniciarFase(int numFase, bool modoDoisJogadores);
+		void avancarParaFase2();
 		void registrarRanking();
 
 	 public:

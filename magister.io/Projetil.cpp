@@ -8,6 +8,8 @@ Projetil::Projetil(sf::Vector2f pos, float velX, bool origemJogador, int valorDa
 	ativo(false),
 	doJogador(origemJogador),
 	velocidadeX(velX),
+	velocidadeY(-60.f),
+	gravidade(260.f),
 	dano(valorDano),
 	pDono(dono)
 {
@@ -49,9 +51,11 @@ void Projetil::executar() {
 		dt = 0.05f;
 
 	sf::Vector2f pos = getCoordenada();
+	velocidadeY += gravidade * dt;
 	pos.x += velocidadeX * dt;
+	pos.y += velocidadeY * dt;
 
-	if (pos.x + largura < 0.f || pos.x > 800.f) {
+	if (pos.x + largura < 0.f || pos.x > 800.f || pos.y + altura >= 585.f) {
 		ativo = false;
 		return;
 	}

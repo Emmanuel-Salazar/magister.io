@@ -229,6 +229,21 @@ void Jogador::resetar()
 	coordAnt.setPosicao(posInicial);
 }
 
+void Jogador::prepararProximaFase()
+{
+	velY = 0.f;
+	noChao = false;
+	direcaoOlhar = 1;
+	sofrendoDano = false;
+	congelado = false;
+	relogioMovimento.restart();
+	if (figura)
+		figura->setColor((idJogador == 2) ? sf::Color(150, 210, 255) : sf::Color::White);
+	resetarVelocidade();
+	setCoordenada(posInicial);
+	coordAnt.setPosicao(posInicial);
+}
+
 void Jogador::reiniciarRelogio()
 {
 	relogioMovimento.restart();
