@@ -14,7 +14,7 @@ using namespace Personagens;
 Jogador::Jogador() : Jogador(1) {}
 
 Jogador::Jogador(int numJogador):
-	Personagem(7, 250.f),
+	Personagem(14, 250.f),
 	idJogador(numJogador == 2 ? 2 : 1),
 	nome(numJogador == 2 ? "Jogador 2" : "Jogador 1"),
 	pontos(0),
@@ -23,6 +23,8 @@ Jogador::Jogador(int numJogador):
 	forcaPulo(-650.f),
 	direcaoOlhar(1),
 	posInicial(numJogador == 2 ? sf::Vector2f(65.f, 500.f) : sf::Vector2f(0.f, 500.f)),
+	congelado(false),
+	duracaoCongelamento(2.0f),
 	pFaseAtual(nullptr),
 	texturasVida{}
 {
@@ -60,17 +62,23 @@ void Jogador::mover(float deltaTime)
 
 	sf::Vector2f desloc{ 0.f, 0.f };
 
+	if (congelado && relogioCongelamento.getElapsedTime().asSeconds() >= duracaoCongelamento)
+		congelado = false;
+
 	if (idJogador == 1)
 	{
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+		if (!congelado)
 		{
-			desloc.x -= velocidade * deltaTime;
-			direcaoOlhar = -1;
-		}
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
-		{
-			desloc.x += velocidade * deltaTime;
-			direcaoOlhar = 1;
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+			{
+				desloc.x -= velocidade * deltaTime;
+				direcaoOlhar = -1;
+			}
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+			{
+				desloc.x += velocidade * deltaTime;
+				direcaoOlhar = 1;
+			}
 		}
 		if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) ||
 			 sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) && noChao)
@@ -81,15 +89,18 @@ void Jogador::mover(float deltaTime)
 	}
 	else
 	{
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+		if (!congelado)
 		{
-			desloc.x -= velocidade * deltaTime;
-			direcaoOlhar = -1;
-		}
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
-		{
-			desloc.x += velocidade * deltaTime;
-			direcaoOlhar = 1;
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+			{
+				desloc.x -= velocidade * deltaTime;
+				direcaoOlhar = -1;
+			}
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+			{
+				desloc.x += velocidade * deltaTime;
+				direcaoOlhar = 1;
+			}
 		}
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) && noChao)
 		{
@@ -116,6 +127,9 @@ void Jogador::desenhar(sf::RenderTarget& destino)
 				sofrendoDano = false;
 				figura->setColor(corBase);
 			}
+		}
+		else if (congelado) {
+			figura->setColor(sf::Color(110, 200, 255));
 		}
 		else {
 			figura->setColor(corBase);
@@ -200,12 +214,13 @@ void Jogador::resetarVelocidade()
 
 void Jogador::resetar()
 {
-	numVidas = 7;
+	numVidas = 14;
 	pontos = 0;
 	velY = 0.f;
 	noChao = false;
 	direcaoOlhar = 1;
 	sofrendoDano = false;
+	congelado = false;
 	relogioMovimento.restart();
 	if (figura)
 		figura->setColor((idJogador == 2) ? sf::Color(150, 210, 255) : sf::Color::White);
@@ -222,12 +237,21 @@ void Jogador::reiniciarRelogio()
 bool Jogador::getNoChao() const { return noChao; }
 void Jogador::setNoChao(bool v) { noChao = v; }
 
+void Jogador::congelar(float segundos)
+{
+	congelado = true;
+	duracaoCongelamento = segundos;
+	relogioCongelamento.restart();
+}
+
+bool Jogador::estaCongelado() const { return congelado; }
+
 void Jogador::setFaseAtual(Fases::Fase* pF) { pFaseAtual = pF; }
 Fases::Fase* Jogador::getFaseAtual() const { return pFaseAtual; }
 
 void Jogador::desenharBarraVida(sf::RenderTarget& destino)
 {
-	int idx = std::clamp(numVidas, 0, 7);
+	int idx = std::clamp((numVidas + 1) / 2, 0, 7);
 	sf::Texture* texVida = texturasVida[idx];
 	if (!texVida)
 		return;

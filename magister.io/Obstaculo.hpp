@@ -16,6 +16,9 @@ namespace Magisterio::Entidades::Obstaculos {
 	 protected:
 		bool danoso;
 		bool solido;
+		sf::Clock relogioDano;
+		sf::Clock relogioSorteio;
+		sf::Clock relogioEstado;
 
 	 public:
 

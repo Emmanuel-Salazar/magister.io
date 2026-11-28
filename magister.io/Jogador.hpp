@@ -35,6 +35,9 @@ namespace Magisterio::Entidades::Personagens {
 		int direcaoOlhar;
 		sf::Vector2f posInicial;
 		sf::Clock relogioAtaque;
+		sf::Clock relogioCongelamento;
+		bool congelado;
+		float duracaoCongelamento;
 		Fases::Fase* pFaseAtual;
 
 		std::array<sf::Texture*, 8> texturasVida;
@@ -69,6 +72,9 @@ namespace Magisterio::Entidades::Personagens {
 
 		bool getNoChao() const;
 		void setNoChao(bool v);
+
+		void congelar(float segundos = 2.0f);
+		bool estaCongelado() const;
 
 		void setFaseAtual(Fases::Fase* pF);
 		Fases::Fase* getFaseAtual() const;

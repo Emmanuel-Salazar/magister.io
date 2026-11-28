@@ -12,11 +12,14 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <SFML/Window.hpp>
+#include <SFML/System/Clock.hpp>
 #include <map>
 #include <algorithm>
 #include <optional>
-#include <list>
 #include <cstddef>
+#include <cstdlib>
+#include <cmath>
+#include <cstdint>
 
 using namespace std;
 

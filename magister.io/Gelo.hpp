@@ -17,6 +17,7 @@ namespace Magisterio::Entidades::Obstaculos {
 
         void obstaculizar() override;
         void obstaculizar(Personagens::Jogador* pJogador) override;
+        void executar() override;
 
         float getAtrito() const;
         void setAtrito(float coef);

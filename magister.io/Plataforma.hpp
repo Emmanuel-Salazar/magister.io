@@ -14,6 +14,7 @@ namespace Magisterio::Entidades::Obstaculos {
         ~Plataforma() override;
         void obstaculizar() override;
         void obstaculizar(Personagens::Jogador* pJogador) override;
+        void executar() override;
     };
 }
 #endif

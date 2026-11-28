@@ -38,9 +38,39 @@ Gelo::~Gelo() = default;
 
 void Gelo::obstaculizar() {}
 
+void Gelo::executar() {
+    Obstaculo::executar();
+
+    if (danoso) {
+        if (relogioEstado.getElapsedTime().asSeconds() >= 3.0f) {
+            danoso = false;
+            if (figura)
+                figura->setColor(sf::Color::White);
+            relogioSorteio.restart();
+        }
+        else if (figura) {
+            figura->setColor(sf::Color(90, 180, 255));
+        }
+    }
+    else if (relogioSorteio.getElapsedTime().asSeconds() >= 0.5f) {
+        relogioSorteio.restart();
+        if (std::rand() % 100 == 0) {
+            danoso = true;
+            relogioEstado.restart();
+            if (figura)
+                figura->setColor(sf::Color(90, 180, 255));
+        }
+    }
+}
+
 void Gelo::obstaculizar(Jogador* pJogador) {
     if (pJogador) {
         pJogador->setVelocidade(pJogador->getVelocidadePadrao() * atrito);
+        if (danoso && !pJogador->estaCongelado() && relogioDano.getElapsedTime().asSeconds() >= 3.0f) {
+            pJogador->congelar(2.0f);
+            relogioDano.restart();
+            std::cout << "[Gelo] Jogador congelado no eixo X por 2s!" << std::endl;
+        }
     }
 }
 

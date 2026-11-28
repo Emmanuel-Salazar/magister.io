@@ -1,9 +1,6 @@
 #include "Lava.hpp"
 #include "Jogador.hpp"
 #include "GerenciadorGrafico.hpp"
-#include <cmath>
-#include <cstdint>
-#include <iostream>
 
 using namespace Magisterio;
 using namespace Entidades;
@@ -12,7 +9,9 @@ using namespace Personagens;
 
 Lava::Lava(sf::Vector2f pos, short dano) : 
     Obstaculo(),
-    danosidade(dano)
+    danosidade(dano),
+    danosidadeBase(dano),
+    erupcao(false)
 {
     danoso = true;
     solido = false;
@@ -43,12 +42,36 @@ void Lava::obstaculizar() {}
 
 void Lava::executar() {
     Obstaculo::executar();
+
+    if (erupcao) {
+        if (relogioEstado.getElapsedTime().asSeconds() >= 3.0f) {
+            erupcao = false;
+            danosidade = danosidadeBase;
+            relogioSorteio.restart();
+        }
+    }
+    else if (relogioSorteio.getElapsedTime().asSeconds() >= 0.5f) {
+        relogioSorteio.restart();
+        if (std::rand() % 100 == 0) {
+            erupcao = true;
+            danosidade = 2;
+            relogioEstado.restart();
+        }
+    }
+
     if (figura) {
         float t = relogioMovimento.getElapsedTime().asSeconds();
         float pulso = 0.5f + 0.5f * std::sin(t * 4.5f);
-        std::uint8_t verde = static_cast<std::uint8_t>(185.f + 70.f * pulso);
-        std::uint8_t azul = static_cast<std::uint8_t>(155.f + 75.f * pulso);
-        figura->setColor(sf::Color(255, verde, azul));
+        if (erupcao) {
+            std::uint8_t verde = static_cast<std::uint8_t>(95.f + 40.f * pulso);
+            std::uint8_t azul = static_cast<std::uint8_t>(10.f + 20.f * pulso);
+            figura->setColor(sf::Color(255, verde, azul));
+        }
+        else {
+            std::uint8_t verde = static_cast<std::uint8_t>(185.f + 70.f * pulso);
+            std::uint8_t azul = static_cast<std::uint8_t>(155.f + 75.f * pulso);
+            figura->setColor(sf::Color(255, verde, azul));
+        }
     }
 }
 

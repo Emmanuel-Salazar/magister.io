@@ -4,14 +4,14 @@
 #define _LAVA_HPP_
 
 #include "Obstaculo.hpp"
-#include <SFML/System/Clock.hpp>
 
 namespace Magisterio::Entidades::Obstaculos {
 
     class Lava : public Obstaculo {
      private:
         short danosidade;
-        sf::Clock relogioDano;
+        short danosidadeBase;
+        bool erupcao;
 
      public:
         Lava(sf::Vector2f pos = sf::Vector2f(0.f, 0.f), short dano = 1);
