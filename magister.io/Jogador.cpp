@@ -36,7 +36,7 @@ Jogador::Jogador(int numJogador):
 		figura = new sf::Sprite(*tex);
 		figura->setPosition(coordenada.getPosicao());
 	}
-
+		
 	for (int i = 0; i <= 7; i++) {
 		std::string caminho = "assets/vida/" + std::to_string(i) + ".png";
 		texturasVida[i] = carregarTextura(caminho);

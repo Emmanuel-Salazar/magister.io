@@ -34,10 +34,13 @@ namespace Magisterio {
 		sf::Clock relogio;
 		Menu menu;
 		std::vector<RegistroRanking> ranking;
+		sf::Font fonteHud;
+		bool fonteHudCarregada;
 
 		void iniciarFase(int numFase, bool modoDoisJogadores);
 		void avancarParaFase2();
 		void registrarRanking();
+		void desenharHudPontuacao(sf::RenderWindow& janela);
 
 	 public:
 		Jogo();

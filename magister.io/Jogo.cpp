@@ -22,13 +22,20 @@ Magisterio::Jogo::Jogo():
 	jogadorDois(2),
 	fase(&jogadorUm),
 	faseSegunda(&jogadorUm),
-	faseAtual(&fase)
+	faseAtual(&fase),
+	fonteHudCarregada(false)
 {
 	menu.setJogo(this);
 	jogadorUm.setFaseAtual(faseAtual);
+	fonteHudCarregada = fonteHud.openFromFile("assets/arial.ttf") ||
+	                    fonteHud.openFromFile("C:/Windows/Fonts/arial.ttf");
 }
 
-Magisterio::Jogo::~Jogo() = default;
+Magisterio::Jogo::~Jogo()
+{
+	pGG = nullptr;
+	faseAtual = nullptr;
+}
 
 void Magisterio::Jogo::iniciarFase(int numFase, bool modoDoisJogadores)
 {
@@ -103,6 +110,29 @@ void Magisterio::Jogo::registrarRanking()
 
 	if (ranking.size() > 5)
 		ranking.resize(5);
+}
+
+void Magisterio::Jogo::desenharHudPontuacao(sf::RenderWindow& janela)
+{
+	if (!fonteHudCarregada)
+		return;
+
+	sf::Text textoP1(fonteHud, "Pts: " + std::to_string(jogadorUm.getPontos()), 18);
+	textoP1.setFillColor(sf::Color::White);
+	textoP1.setOutlineColor(sf::Color::Black);
+	textoP1.setOutlineThickness(1.5f);
+	textoP1.setPosition({ 16.f, 64.f });
+	janela.draw(textoP1);
+
+	if (doisJogadores) {
+		sf::Text textoP2(fonteHud, "Pts: " + std::to_string(jogadorDois.getPontos()), 18);
+		textoP2.setFillColor(sf::Color(150, 210, 255));
+		textoP2.setOutlineColor(sf::Color::Black);
+		textoP2.setOutlineThickness(1.5f);
+		sf::FloatRect b = textoP2.getLocalBounds();
+		textoP2.setPosition({ 800.f - 16.f - b.size.x - b.position.x, 64.f });
+		janela.draw(textoP2);
+	}
 }
 
 void Magisterio::Jogo::executar()
@@ -281,6 +311,8 @@ void Magisterio::Jogo::executar()
 					jogadorDois.desenhar(*janela);
 				jogadorDois.desenharBarraVida(*janela);
 			}
+
+			desenharHudPontuacao(*janela);
 
 			if (menu.estaConfirmandoSaida())
 				menu.desenharConfirmacao(*janela);

@@ -16,7 +16,14 @@ GerenciadorGrafico::GerenciadorGrafico()
 	janela.create(sf::VideoMode({ 800, 600}), "Magister.io - Setas: selecionar | Enter: jogar | Esc: sair");
 }
 
-GerenciadorGrafico::~GerenciadorGrafico(){}
+GerenciadorGrafico::~GerenciadorGrafico()
+{
+	for (auto& par : mapaTexturas) {
+		delete par.second;
+		par.second = nullptr;
+	}
+	mapaTexturas.clear();
+}
 
 void GerenciadorGrafico::destruirGGrafico()
 {

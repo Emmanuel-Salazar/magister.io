@@ -116,7 +116,7 @@ Projetil* SenhorTemebroso::tentarDisparar(Jogador* pAlvoAtual) {
         dir * 340.f,
         false,
         static_cast<int>(forca),
-        "assets/bola_fogo_jogador_mago_tenebroso.png"
+        "assets/bola_fogo_mago_tenebroso.png"
     );
     pProj->lancar();
     return pProj;

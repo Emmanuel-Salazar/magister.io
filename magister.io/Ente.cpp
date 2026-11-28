@@ -9,6 +9,8 @@ int Ente::cont = 0;
 
 Ente::Ente():
 	id(cont++),
+	altura(0.f),
+	largura(0.f),
 	figura(nullptr)
 {
 	

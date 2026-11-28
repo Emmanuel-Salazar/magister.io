@@ -11,6 +11,7 @@ Entidade::Entidade() : Ente()
 Entidade::~Entidade()
 {
     delete buffer;
+    buffer = nullptr;
 }
 
 void Entidade::salvarDataBuffer() {}
