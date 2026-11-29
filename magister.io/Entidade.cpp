@@ -3,9 +3,8 @@
 using namespace Magisterio;
 using namespace Entidades;
 
-Entidade::Entidade() : Ente()
+Entidade::Entidade() : Ente(), buffer(nullptr)
 {
-    buffer = new ofstream();
 }
 
 Entidade::~Entidade()

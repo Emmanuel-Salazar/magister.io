@@ -42,9 +42,7 @@ namespace Magisterio::Gerenciadores
 		 std::set<Entidades::Projetil*> LPs;
 		 Entidades::Personagens::Jogador* pJogador1;
 		 Entidades::Personagens::Jogador* pJogador2;
-		 sf::FloatRect BoxJ1;
 
-		 sf::RectangleShape* pChao;
 		 const float limiteX;
 		 const float limiteY;
 
@@ -65,7 +63,6 @@ namespace Magisterio::Gerenciadores
 		void incluirInimigo(Entidades::Personagens::Inimigo* pInimigo);
 		void incluirObstaculo(Entidades::Obstaculos::Obstaculo* pObstaculo);
 		void incluirProjetil(Entidades::Projetil* pProjetil);
-		void incluirChao(sf::RectangleShape* pChao);
 
 		void setJogador1(Entidades::Personagens::Jogador* pJ);
 		void setJogador2(Entidades::Personagens::Jogador* pJ);

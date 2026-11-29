@@ -8,7 +8,9 @@
 using namespace Magisterio;
 
 Menu::Menu()
-    : visivel(true),
+    : Ente(),
+    pJogo(nullptr),
+    visivel(true),
     confirmandoSaida(false),
     mostrandoFimFase1(false),
     telaAtual(TelaMenu::Principal),
@@ -40,9 +42,7 @@ Menu::Menu()
     botaoRecusar({ 220.f, 80.f }),
     botaoAceitar({ 220.f, 80.f }),
     botaoVoltarMenuFase1({ 220.f, 80.f }),
-    botaoSeguirFase2({ 220.f, 80.f }),
-    pJogo(nullptr),
-    Ente()
+    botaoSeguirFase2({ 220.f, 80.f })
 {
     sf::Texture* textura = carregarTextura("assets/wallpaper.png");
     if (textura) {
@@ -550,7 +550,7 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
     return OpcaoMenu::Nenhuma;
 }
 
-void Menu::desenhar(sf::RenderWindow& destino)
+void Menu::desenhar(sf::RenderTarget& destino)
 {
     if (!visivel)
         return;

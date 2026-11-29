@@ -66,9 +66,10 @@ void Gelo::executar() {
 void Gelo::obstaculizar(Jogador* pJogador) {
     if (pJogador) {
         pJogador->setVelocidade(pJogador->getVelocidadePadrao() * atrito);
-        if (danoso && !pJogador->estaCongelado() && relogioDano.getElapsedTime().asSeconds() >= 3.0f) {
+        int idx = indiceJogador(pJogador);
+        if (danoso && !pJogador->estaCongelado() && relogioDano[idx].getElapsedTime().asSeconds() >= 3.0f) {
             pJogador->congelar(2.0f);
-            relogioDano.restart();
+            relogioDano[idx].restart();
             std::cout << "[Gelo] Jogador congelado no eixo X por 2s!" << std::endl;
         }
     }

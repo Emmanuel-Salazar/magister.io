@@ -106,10 +106,10 @@ namespace Magisterio {
 
      public:
         Menu();
-        ~Menu();
+        ~Menu() override;
 
         void setJogo(Jogo* pJ);
-        void executar();
+        void executar() override;
         void mostrar();
         void ocultar();
         bool estaVisivel() const;
@@ -120,7 +120,7 @@ namespace Magisterio {
         const std::string& getNomeJogador1() const;
         const std::string& getNomeJogador2() const;
         OpcaoMenu processarEvento(const sf::Event& evento);
-        void desenhar(sf::RenderWindow& destino);
+        void desenhar(sf::RenderTarget& destino) override;
 
         void mostrarConfirmacaoSaida();
         void ocultarConfirmacaoSaida();

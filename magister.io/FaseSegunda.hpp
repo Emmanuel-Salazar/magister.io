@@ -15,8 +15,7 @@ namespace Magisterio::Fases {
          const int minLava;
          const int maxLava;
 
-     private: 
-
+     protected:
          void criarObstaculos() override;
          void criarInimigos() override;
 

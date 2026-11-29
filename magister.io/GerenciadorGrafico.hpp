@@ -5,8 +5,6 @@
 
 #include "stdafx.hpp"
 
-#include "Jogador.hpp"
-#include "Menu.hpp"
 #include "Ente.hpp"
 
 namespace Magisterio::Gerenciadores {
@@ -18,8 +16,11 @@ namespace Magisterio::Gerenciadores {
 		static GerenciadorGrafico* pGrafico;
 		std::map<std::string, sf::Texture*> mapaTexturas;
 
+		GerenciadorGrafico();
+		GerenciadorGrafico(const GerenciadorGrafico&) = delete;
+		GerenciadorGrafico& operator=(const GerenciadorGrafico&) = delete;
+
 	 public:
-		 GerenciadorGrafico();
 		 ~GerenciadorGrafico();
 		 sf::RenderWindow* getJanela() { return &janela; }
 		 static GerenciadorGrafico* getGerenciadorGrafico();

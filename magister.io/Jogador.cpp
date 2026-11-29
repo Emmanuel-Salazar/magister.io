@@ -34,6 +34,8 @@ Jogador::Jogador(int numJogador):
 	sf::Texture* tex = carregarTextura("assets/personagem.png");
 	if (tex) {
 		figura = new sf::Sprite(*tex);
+		largura = static_cast<float>(tex->getSize().x);
+		altura = static_cast<float>(tex->getSize().y);
 		figura->setPosition(coordenada.getPosicao());
 	}
 		

@@ -5,8 +5,6 @@
 
 using namespace Magisterio;
 using namespace Gerenciadores;
-using namespace Entidades;
-using namespace Personagens;
 
 GerenciadorGrafico* GerenciadorGrafico::pGrafico = nullptr;
 
@@ -27,10 +25,10 @@ GerenciadorGrafico::~GerenciadorGrafico()
 
 void GerenciadorGrafico::destruirGGrafico()
 {
-	if (pGrafico != NULL)
+	if (pGrafico != nullptr)
 	{
 		delete pGrafico;
-		pGrafico = NULL;
+		pGrafico = nullptr;
 	}
 }
 
@@ -68,7 +66,7 @@ sf::Texture* GerenciadorGrafico::carregarTextura(const std::string& caminho) {
 
 GerenciadorGrafico* GerenciadorGrafico::getGerenciadorGrafico()
 {
-	if (pGrafico == NULL)
+	if (pGrafico == nullptr)
 	{
 		pGrafico = new GerenciadorGrafico();
 		std::atexit(destruirGGrafico);

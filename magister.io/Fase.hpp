@@ -12,8 +12,6 @@ namespace Magisterio::Fases {
 
     class Fase : public Ente {
      protected:
-        int numJogadores;
-
         Entidades::Personagens::Jogador* pJ1;
         Entidades::Personagens::Jogador* pJ2;
 

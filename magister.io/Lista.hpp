@@ -6,9 +6,6 @@
 #include <cstddef>
 #include <iostream>
 
-using std::cerr;
-using std::endl;
-
 namespace Magisterio::Listas {
 
 	template <class TL>
@@ -63,9 +60,6 @@ namespace Magisterio::Listas {
 	Lista<TL>::~Lista()
 	{
 		limpar();
-		pPrimeiro = NULL;
-		pUltimo = NULL;
-		len = -1;
 	}
 
 	template<class TL>
@@ -114,7 +108,7 @@ namespace Magisterio::Listas {
 	template<class TL>
 	void Lista<TL>::pop(TL* item)
 	{
-		if (pPrimeiro == NULL)
+		if (pPrimeiro == nullptr)
 		{
 			return;
 		}
@@ -134,16 +128,16 @@ namespace Magisterio::Listas {
 		if (temp == pPrimeiro)
 		{
 			pPrimeiro = temp->getProximo();
-
-		}
-		else if (temp == pUltimo)
-		{
-			pUltimo = tempAnt;
-			pUltimo->setProximo(nullptr);
 		}
 		else
 		{
 			tempAnt->setProximo(temp->getProximo());
+		}
+		if (temp == pUltimo)
+		{
+			pUltimo = tempAnt;
+			if (pUltimo != nullptr)
+				pUltimo->setProximo(nullptr);
 		}
 		delete temp;
 		len--;
@@ -152,16 +146,16 @@ namespace Magisterio::Listas {
 	template<class TL>
 	void Lista<TL>::limpar()
 	{
-		Elemento<TL>* pAux = NULL;
+		Elemento<TL>* pAux = nullptr;
 
-		while (pPrimeiro != NULL)
+		while (pPrimeiro != nullptr)
 		{
 			pAux = pPrimeiro->getProximo();
 			delete pPrimeiro;
 			pPrimeiro = pAux;
 		}
 
-		pUltimo = NULL;
+		pUltimo = nullptr;
 		len = 0;
 	}
 	
@@ -177,8 +171,8 @@ namespace Magisterio::Listas {
 	template <class TE>
 	inline Lista<TL>::Elemento<TE>::~Elemento()
 	{
-		proximo = NULL;
-		valor = NULL;
+		proximo = nullptr;
+		valor = nullptr;
 	}
 
 	template <class TL>
@@ -186,7 +180,7 @@ namespace Magisterio::Listas {
 	inline void Lista<TL>::Elemento<TE>::setValor(TE* v)
 	{
 		if (v == nullptr)
-			cerr << "Ponteiro Nulo!" << endl;
+			std::cerr << "Ponteiro Nulo!" << std::endl;
 		else
 			valor = v;
 	}

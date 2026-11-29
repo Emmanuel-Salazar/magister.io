@@ -4,6 +4,7 @@
 #define _INIMIGO_HPP_
 
 #include "Personagem.hpp"
+#include <array>
 
 namespace Magisterio::Entidades::Personagens {
 
@@ -14,11 +15,13 @@ namespace Magisterio::Entidades::Personagens {
 	protected:
 
 		int nivelMaldade;
-		sf::Clock relogioDano;
-		bool jaCausouDano;
+		std::array<sf::Clock, 2> relogioDano;
+		std::array<bool, 2> jaCausouDano;
 		float limiteMinX;
 		float limiteMaxX;
 		Jogador* pAlvo;
+
+		int indiceJogador(const Jogador* pJogador) const;
 
 	public:
 
@@ -29,7 +32,7 @@ namespace Magisterio::Entidades::Personagens {
 		virtual void danificar(Jogador* pJogador);
 		void salvar() override;
 		void mover(float deltaTime) override;
-		virtual void atacar();
+		void atacar() override;
 		virtual void perseguir();
 		void executar() override;
 

@@ -5,7 +5,6 @@
 
 #include "Lista.hpp"
 #include "Entidade.hpp"
-#include <list>
 
 
 namespace Magisterio::Listas {

@@ -31,7 +31,6 @@ namespace Magisterio {
 		Fases::FasePrimeira fase;
 		Fases::FaseSegunda faseSegunda;
 		Fases::Fase* faseAtual;
-		sf::Clock relogio;
 		Menu menu;
 		std::vector<RegistroRanking> ranking;
 		sf::Font fonteHud;

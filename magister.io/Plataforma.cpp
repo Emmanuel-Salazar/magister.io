@@ -63,9 +63,13 @@ void Plataforma::executar() {
 }
 
 void Plataforma::obstaculizar(Personagens::Jogador* pJogador) {
-    if (danoso && pJogador && relogioDano.getElapsedTime().asSeconds() >= 1.0f) {
+    if (!danoso || !pJogador)
+        return;
+
+    int idx = indiceJogador(pJogador);
+    if (relogioDano[idx].getElapsedTime().asSeconds() >= 1.0f) {
         (*pJogador)--;
-        relogioDano.restart();
+        relogioDano[idx].restart();
         std::cout << "[Plataforma] Jogador sofreu dano da plataforma! Vidas restantes: "
                   << pJogador->getNumVidas() << std::endl;
     }

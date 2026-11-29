@@ -9,7 +9,7 @@ using namespace Personagens;
 Inimigo::Inimigo(int nivel, float vel) :
 	Personagem(nivel, vel),
 	nivelMaldade(nivel),
-	jaCausouDano(false),
+	jaCausouDano{ false, false },
 	limiteMinX(10.f),
 	limiteMaxX(790.f),
 	pAlvo(nullptr)
@@ -17,6 +17,10 @@ Inimigo::Inimigo(int nivel, float vel) :
 }
 
 Inimigo::~Inimigo() = default;
+
+int Inimigo::indiceJogador(const Jogador* pJogador) const {
+	return (pJogador && pJogador->getIdJogador() == 2) ? 1 : 0;
+}
 
 void Inimigo::mover(float deltaTime) {}
 void Inimigo::atacar() {}
@@ -29,10 +33,11 @@ void Inimigo::danificar(Jogador* pJogador) {
 	if (!pJogador)
 		return;
 
-	if (!jaCausouDano || relogioDano.getElapsedTime().asSeconds() >= 1.0f) {
+	int idx = indiceJogador(pJogador);
+	if (!jaCausouDano[idx] || relogioDano[idx].getElapsedTime().asSeconds() >= 1.0f) {
 		(*pJogador)--;
-		jaCausouDano = true;
-		relogioDano.restart();
+		jaCausouDano[idx] = true;
+		relogioDano[idx].restart();
 		std::cout << "[Inimigo] Jogador atingido! Vidas restantes: "
 		          << pJogador->getNumVidas() << std::endl;
 	}

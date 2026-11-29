@@ -4,6 +4,7 @@
 #define _OBSTACULO_HPP_
 
 #include "Entidade.hpp"
+#include <array>
 
 namespace Magisterio::Entidades::Personagens {
 	class Jogador;
@@ -16,9 +17,11 @@ namespace Magisterio::Entidades::Obstaculos {
 	 protected:
 		bool danoso;
 		bool solido;
-		sf::Clock relogioDano;
+		std::array<sf::Clock, 2> relogioDano;
 		sf::Clock relogioSorteio;
 		sf::Clock relogioEstado;
+
+		int indiceJogador(const Personagens::Jogador* pJogador) const;
 
 	 public:
 

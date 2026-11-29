@@ -13,28 +13,15 @@ using namespace Entidades;
 using namespace Obstaculos;
 using namespace Personagens;
 
-FaseSegunda::FaseSegunda():
-	minSenhorTemebrosos(1),
-	maxSenhorTemebrosos(1),
-	minLava(3),
-	maxLava(4)
+FaseSegunda::FaseSegunda() :
+	FaseSegunda(nullptr, nullptr)
 {
-	sf::Texture* pTexturaFundo = carregarTextura("assets/wallpaper_fases.png");
-	if (pTexturaFundo) {
-		figura = new sf::Sprite(*pTexturaFundo);
-		float escalaX = 800.f / static_cast<float>(pTexturaFundo->getSize().x);
-		float escalaY = 600.f / static_cast<float>(pTexturaFundo->getSize().y);
-		figura->setScale({ escalaX, escalaY });
-	}
-	criarPlataformas();
-	criarObstaculos();
-	criarInimigos();
 }
 
 FaseSegunda::FaseSegunda(Jogador* pJog1, Jogador* pJog2):
 	Fase(pJog1, pJog2),
-	minSenhorTemebrosos(1),
-	maxSenhorTemebrosos(1),
+	minSenhorTemebrosos(2),
+	maxSenhorTemebrosos(3),
 	minLava(3),
 	maxLava(4)
 {
@@ -82,53 +69,72 @@ void FaseSegunda::executar() {
 
 void FaseSegunda::criarObstaculos() {
 	int qntd = std::rand() % (maxLava - minLava + 1) + minLava;
-	Lava medidaTemp;
-	float alt = 14.f;
-	if (medidaTemp.getFigura()) {
-		alt = medidaTemp.getFigura()->getGlobalBounds().size.y;
-	}
+	std::vector<Lava*> lavasCriadas;
+	lavasCriadas.reserve(qntd);
 
-	std::vector<sf::Vector2f> posicoes = gerarPosicoesNoChao(qntd, alt);
-	for (const auto& pos : posicoes) {
-		Lava* pLava = new Lava(pos);
+	for (int i = 0; i < qntd; i++) {
+		Lava* pLava = new Lava();
 		if (pLava == nullptr) {
 			cerr << "Tentativa de incluir lava nula na lista de entidades." << endl;
 		}
 		else {
-			entidades.inserir(pLava);
-			gc.incluirObstaculo(pLava);
+			lavasCriadas.push_back(pLava);
 		}
+	}
+
+	if (lavasCriadas.empty())
+		return;
+
+	float alt = 14.f;
+	if (lavasCriadas[0]->getFigura()) {
+		alt = lavasCriadas[0]->getFigura()->getGlobalBounds().size.y;
+	}
+
+	std::vector<sf::Vector2f> posicoes = gerarPosicoesNoChao(static_cast<int>(lavasCriadas.size()), alt);
+	for (size_t i = 0; i < lavasCriadas.size() && i < posicoes.size(); i++) {
+		lavasCriadas[i]->setCoordenada(posicoes[i]);
+		entidades.inserir(lavasCriadas[i]);
+		gc.incluirObstaculo(lavasCriadas[i]);
 	}
 }
 
 //A partir de ajuda do inetgrante do PETECO João Pedro
 void FaseSegunda::criarInimigos() {
-	SenhorTemebroso* pMago = new SenhorTemebroso();
-	if (pMago == nullptr) {
-		cerr << "Tentativa de incluir mago tenebroso nulo na lista de entidades." << endl;
-		return;
+	int maxM = (maxSenhorTemebrosos >= minSenhorTemebrosos) ? maxSenhorTemebrosos : minSenhorTemebrosos;
+	int qntdMagos = std::rand() % (maxM - minSenhorTemebrosos + 1) + minSenhorTemebrosos;
+
+	for (int i = 0; i < qntdMagos; i++) {
+		SenhorTemebroso* pMago = new SenhorTemebroso();
+		if (pMago == nullptr) {
+			cerr << "Tentativa de incluir mago tenebroso nulo na lista de entidades." << endl;
+			continue;
+		}
+
+		float larg = 90.f;
+		float alt = 149.f;
+		if (pMago->getFigura()) {
+			sf::FloatRect bounds = pMago->getFigura()->getGlobalBounds();
+			larg = bounds.size.x;
+			alt = bounds.size.y;
+		}
+
+		float inicioFaixa = 380.f;
+		float fimFaixa = 790.f - larg;
+		float larguraZona = (fimFaixa - inicioFaixa) / static_cast<float>(qntdMagos);
+		float zonaMin = inicioFaixa + larguraZona * static_cast<float>(i);
+		int jitterMax = static_cast<int>(larguraZona - larg);
+		float jitter = (jitterMax > 0) ? static_cast<float>(std::rand() % (jitterMax + 1)) : 0.f;
+
+		float posX = zonaMin + jitter;
+		if (posX > fimFaixa) posX = fimFaixa;
+		float posY = 585.f - alt;
+
+		pMago->setCoordenada({ posX, posY });
+		pMago->setLimitesPatrulha(10.f, 790.f);
+		pMago->setAlvo(pJ1);
+		entidades.inserir(pMago);
+		gc.incluirInimigo(pMago);
 	}
-
-	float larg = 90.f;
-	float alt = 149.f;
-	if (pMago->getFigura()) {
-		sf::FloatRect bounds = pMago->getFigura()->getGlobalBounds();
-		larg = bounds.size.x;
-		alt = bounds.size.y;
-	}
-
-	float minX = 520.f;
-	int faixaX = static_cast<int>(790.f - larg - minX);
-	if (faixaX < 1) faixaX = 1;
-
-	float posX = minX + static_cast<float>(std::rand() % faixaX);
-	float posY = 585.f - alt;
-
-	pMago->setCoordenada({ posX, posY });
-	pMago->setLimitesPatrulha(10.f, 790.f);
-	pMago->setAlvo(pJ1);
-	entidades.inserir(pMago);
-	gc.incluirInimigo(pMago);
 
 	// Embaralha plataformas disponíveis para distribuir Goblins em plataformas e no chão
 	std::vector<size_t> plataformasLivres;

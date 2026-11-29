@@ -13,21 +13,8 @@ using namespace Obstaculos;
 using namespace Personagens;
 
 FasePrimeira::FasePrimeira() :
-	minEsqueletos(3),
-	maxEsqueletos(5),
-	minGelo(3),
-	maxGelo(5)
+	FasePrimeira(nullptr, nullptr)
 {
-	sf::Texture* pTexturaFundo = carregarTextura("assets/wallpaper_fases.png");
-	if (pTexturaFundo) {
-		figura = new sf::Sprite(*pTexturaFundo);
-		float escalaX = 800.f / static_cast<float>(pTexturaFundo->getSize().x);
-		float escalaY = 600.f / static_cast<float>(pTexturaFundo->getSize().y);
-		figura->setScale({ escalaX, escalaY });
-	}
-	criarPlataformas();
-	criarObstaculos();
-	criarInimigos();
 }
 
 FasePrimeira::FasePrimeira(Jogador* pJog1, Jogador* pJog2) :
@@ -35,7 +22,7 @@ FasePrimeira::FasePrimeira(Jogador* pJog1, Jogador* pJog2) :
 	minEsqueletos(3),
 	maxEsqueletos(5),
 	minGelo(3),
-	maxGelo(5)
+	maxGelo(4)
 {
 	sf::Texture* pTexturaFundo = carregarTextura("assets/wallpaper_fases.png");
 	if (pTexturaFundo) {
@@ -66,22 +53,32 @@ void FasePrimeira::executar() {
 
 void FasePrimeira::criarObstaculos() {
 	int qntd = std::rand() % (maxGelo - minGelo + 1) + minGelo;
-	Gelo medidaTemp;
-	float alt = 14.f;
-	if (medidaTemp.getFigura()) {
-		alt = medidaTemp.getFigura()->getGlobalBounds().size.y;
-	}
+	std::vector<Gelo*> gelosCriados;
+	gelosCriados.reserve(qntd);
 
-	std::vector<sf::Vector2f> posicoes = gerarPosicoesNoChao(qntd, alt);
-	for (const auto& pos : posicoes) {
-		Gelo* pGelo = new Gelo(pos);
+	for (int i = 0; i < qntd; i++) {
+		Gelo* pGelo = new Gelo();
 		if (pGelo == nullptr) {
 			cerr << "Tentativa de incluir gelo nulo na lista de entidades." << endl;
 		}
 		else {
-			entidades.inserir(pGelo);
-			gc.incluirObstaculo(pGelo);
+			gelosCriados.push_back(pGelo);
 		}
+	}
+
+	if (gelosCriados.empty())
+		return;
+
+	float alt = 14.f;
+	if (gelosCriados[0]->getFigura()) {
+		alt = gelosCriados[0]->getFigura()->getGlobalBounds().size.y;
+	}
+
+	std::vector<sf::Vector2f> posicoes = gerarPosicoesNoChao(static_cast<int>(gelosCriados.size()), alt);
+	for (size_t i = 0; i < gelosCriados.size() && i < posicoes.size(); i++) {
+		gelosCriados[i]->setCoordenada(posicoes[i]);
+		entidades.inserir(gelosCriados[i]);
+		gc.incluirObstaculo(gelosCriados[i]);
 	}
 }
 void FasePrimeira::criarInimigos() {

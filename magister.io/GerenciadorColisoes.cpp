@@ -19,9 +19,8 @@ using namespace Magisterio::Listas;
 
 
 GerenciadorColisoes::GerenciadorColisoes():
-	pJogador1(NULL),
-	pJogador2(NULL),
-	pChao(NULL),
+	pJogador1(nullptr),
+	pJogador2(nullptr),
 	limiteX(800.f),
 	limiteY(585.f)
 {
@@ -33,9 +32,8 @@ GerenciadorColisoes::~GerenciadorColisoes()
 	LIs.clear();
 	LOs.clear();
 
-	pJogador1 = NULL;
-	pJogador2 = NULL;
-	pChao = NULL;
+	pJogador1 = nullptr;
+	pJogador2 = nullptr;
 }
 
 bool GerenciadorColisoes::verificarColisao(Entidade* primeiro, Entidade* segundo) const
@@ -320,19 +318,9 @@ void GerenciadorColisoes::incluirProjetil(Projetil* pProjetil)
 	LPs.insert(pProjetil);
 }
 
-void GerenciadorColisoes::incluirChao(sf::RectangleShape* pChao)
-{
-	if (pChao == NULL)
-		cerr << "Ponteiro Nulo." << endl;
-	else
-		this->pChao = pChao;
-}
-
 void GerenciadorColisoes::setJogador1(Jogador* pJ)
 {
 	pJogador1 = pJ;
-	if (pJogador1 && pJogador1->getFigura())
-		BoxJ1 = pJogador1->getFigura()->getGlobalBounds();
 }
 
 void GerenciadorColisoes::setJogador2(Jogador* pJ)

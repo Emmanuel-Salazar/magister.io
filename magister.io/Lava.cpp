@@ -76,11 +76,15 @@ void Lava::executar() {
 }
 
 void Lava::obstaculizar(Jogador* pJogador) {
-    if (pJogador && relogioDano.getElapsedTime().asSeconds() >= 1.0f) {
+    if (!pJogador)
+        return;
+
+    int idx = indiceJogador(pJogador);
+    if (relogioDano[idx].getElapsedTime().asSeconds() >= 1.0f) {
         for (short i = 0; i < danosidade; i++) {
             (*pJogador)--;
         }
-        relogioDano.restart();
+        relogioDano[idx].restart();
         std::cout << "[Lava] Jogador sofreu dano da lava! Vidas restantes: " 
                   << pJogador->getNumVidas() << std::endl;
     }

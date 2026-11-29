@@ -15,7 +15,6 @@ using namespace Obstaculos;
 
 Fase::Fase() :
     Ente(),
-    numJogadores(0),
     pJ1(nullptr),
     pJ2(nullptr),
     minPlataformas(3),
@@ -213,7 +212,6 @@ void Fase::setJogadores(Jogador* pJog1, Jogador* pJog2)
 {
     pJ1 = pJog1;
     pJ2 = pJog2;
-    numJogadores = (pJ1 ? 1 : 0) + (pJ2 ? 1 : 0);
     gc.setJogador1(pJ1);
     gc.setJogador2(pJ2);
     if (pJ1)

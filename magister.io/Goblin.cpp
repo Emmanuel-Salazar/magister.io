@@ -80,10 +80,11 @@ void Goblin::danificar(Jogador* pJogador) {
     if (!pJogador)
         return;
 
-    if (!jaCausouDano || relogioDano.getElapsedTime().asSeconds() >= 1.0f) {
+    int idx = indiceJogador(pJogador);
+    if (!jaCausouDano[idx] || relogioDano[idx].getElapsedTime().asSeconds() >= 1.0f) {
         (*pJogador)--;
-        jaCausouDano = true;
-        relogioDano.restart();
+        jaCausouDano[idx] = true;
+        relogioDano[idx].restart();
         std::cout << "[Goblin] Jogador atingido pelo goblin! Vidas restantes: "
                   << pJogador->getNumVidas() << std::endl;
     }

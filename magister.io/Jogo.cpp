@@ -58,7 +58,6 @@ void Magisterio::Jogo::iniciarFase(int numFase, bool modoDoisJogadores)
 	menu.ocultar();
 	menu.ocultarFimFase1();
 	menuAtivo = false;
-	relogio.restart();
 }
 
 void Magisterio::Jogo::avancarParaFase2()
@@ -74,7 +73,6 @@ void Magisterio::Jogo::avancarParaFase2()
 	faseAtual->setJogadores(&jogadorUm, doisJogadores ? &jogadorDois : nullptr);
 
 	menu.ocultarFimFase1();
-	relogio.restart();
 }
 
 void Magisterio::Jogo::registrarRanking()
@@ -180,7 +178,6 @@ void Magisterio::Jogo::executar()
 					menuAtivo = false;
 					jogadorUm.reiniciarRelogio();
 					jogadorDois.reiniciarRelogio();
-					relogio.restart();
 					break;
 
 				case OpcaoMenu::Sair:
@@ -226,7 +223,6 @@ void Magisterio::Jogo::executar()
 					menu.ocultarConfirmacaoSaida();
 					jogadorUm.reiniciarRelogio();
 					jogadorDois.reiniciarRelogio();
-					relogio.restart();
 					break;
 				default:
 					break;
@@ -258,8 +254,6 @@ void Magisterio::Jogo::executar()
 		}
 
 		if (!menuAtivo && !menu.estaConfirmandoSaida() && !menu.estaMostrandoFimFase1()) {
-			relogio.restart();
-
 			if (jogadorUm.getNumVidas() > 0)
 				jogadorUm.executar();
 
