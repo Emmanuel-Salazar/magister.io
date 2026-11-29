@@ -141,8 +141,6 @@ void Jogador::desenhar(sf::RenderTarget& destino)
 	}
 }
 
-void Jogador::colidir(Inimigo* pInimigo){}
-
 void Jogador::atacar()
 {
 	if (!pFaseAtual)

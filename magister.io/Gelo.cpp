@@ -36,8 +36,6 @@ Gelo::Gelo(sf::Vector2f pos, float coefAtrito) :
 
 Gelo::~Gelo() = default;
 
-void Gelo::obstaculizar() {}
-
 void Gelo::executar() {
     Obstaculo::executar();
 

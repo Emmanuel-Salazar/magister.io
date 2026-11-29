@@ -27,7 +27,6 @@ namespace Magisterio::Entidades::Obstaculos {
 
 		Obstaculo();
 		~Obstaculo() override;
-		virtual void obstaculizar() {}
 		virtual void obstaculizar(Personagens::Jogador* pJogador) = 0;
 		void executar() override;
 		void salvar() override;

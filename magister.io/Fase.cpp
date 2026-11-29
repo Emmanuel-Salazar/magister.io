@@ -35,8 +35,6 @@ Fase::~Fase() {
     limparEntidades();
 }
 
-void Fase::executar() {}
-
 void Fase::criarCenario() {
     chao.setSize(sf::Vector2f(800.f, 30.f));
     sf::Color blue(27, 14, 10, 255);

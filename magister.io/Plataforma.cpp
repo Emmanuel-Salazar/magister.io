@@ -35,8 +35,6 @@ Plataforma::Plataforma(sf::Vector2f pos, float larg) :
 
 Plataforma::~Plataforma() = default;
 
-void Plataforma::obstaculizar() {}
-
 void Plataforma::executar() {
     Obstaculo::executar();
 

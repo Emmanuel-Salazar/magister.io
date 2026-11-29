@@ -14,7 +14,6 @@ namespace Magisterio::Entidades::Obstaculos {
      public:
         Plataforma(sf::Vector2f pos = sf::Vector2f(0.0f, 200.0f), float larg = 160.0f);
         ~Plataforma() override;
-        void obstaculizar() override;
         void obstaculizar(Personagens::Jogador* pJogador) override;
         void executar() override;
 

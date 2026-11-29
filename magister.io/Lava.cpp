@@ -38,8 +38,6 @@ Lava::Lava(sf::Vector2f pos, short dano) :
 
 Lava::~Lava() = default;
 
-void Lava::obstaculizar() {}
-
 void Lava::executar() {
     Obstaculo::executar();
 

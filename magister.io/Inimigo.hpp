@@ -28,13 +28,9 @@ namespace Magisterio::Entidades::Personagens {
 		explicit Inimigo(int nivel = 1, float vel = 0.f);
 		~Inimigo() override;
 
-		virtual void danificar();
 		virtual void danificar(Jogador* pJogador);
 		void salvar() override;
-		void mover(float deltaTime) override;
-		void atacar() override;
-		virtual void perseguir();
-		void executar() override;
+		void executar() override = 0;
 
 		void setLimitesPatrulha(float minX, float maxX);
 		void setAlvo(Jogador* pJ);

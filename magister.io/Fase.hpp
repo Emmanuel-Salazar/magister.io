@@ -43,7 +43,7 @@ namespace Magisterio::Fases {
         Fase(Entidades::Personagens::Jogador* pJog1, Entidades::Personagens::Jogador* pJog2 = nullptr);
         ~Fase() override;
         void desenhar();
-        void executar() override;
+        void executar() override = 0;
         void reiniciar();
 
         void setJogador(Entidades::Personagens::Jogador* pJ);

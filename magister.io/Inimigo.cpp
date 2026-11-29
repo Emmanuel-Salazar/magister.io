@@ -22,12 +22,7 @@ int Inimigo::indiceJogador(const Jogador* pJogador) const {
 	return (pJogador && pJogador->getIdJogador() == 2) ? 1 : 0;
 }
 
-void Inimigo::mover(float deltaTime) {}
-void Inimigo::atacar() {}
-void Inimigo::perseguir() {}
-void Inimigo::executar() {}
 void Inimigo::salvar() {}
-void Inimigo::danificar() {}
 
 void Inimigo::danificar(Jogador* pJogador) {
 	if (!pJogador)

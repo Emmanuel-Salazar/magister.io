@@ -17,7 +17,6 @@ namespace Magisterio::Entidades::Obstaculos {
         Lava(sf::Vector2f pos = sf::Vector2f(0.f, 0.f), short dano = 1);
         ~Lava() override;
 
-        void obstaculizar() override;
         void obstaculizar(Personagens::Jogador* pJogador) override;
         void executar() override;
 

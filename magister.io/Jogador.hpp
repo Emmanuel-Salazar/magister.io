@@ -20,8 +20,6 @@ namespace Magisterio::Fases {
 
 namespace Magisterio::Entidades::Personagens {
 
-	class Inimigo;
-
 	class Jogador : public Personagem 
 	{
 	 protected:
@@ -49,9 +47,8 @@ namespace Magisterio::Entidades::Personagens {
 		explicit Jogador(int numJogador);
 		~Jogador() override;
 
-		void mover(float deltaTime) override;
-		void colidir(Inimigo* pInimigo);
-		void atacar() override;
+		void mover(float deltaTime);
+		void atacar();
 		Entidades::Projetil* dispararProjetil();
 		void executar() override;
 		void salvar() override;

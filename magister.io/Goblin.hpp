@@ -17,7 +17,7 @@ namespace Magisterio::Entidades::Personagens {
         ~Goblin() override;
 
         void executar() override;
-        void perseguir() override;
+        void perseguir();
         void salvar() override;
         void danificar(Jogador* pJogador) override;
 
