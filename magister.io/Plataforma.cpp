@@ -7,18 +7,26 @@ using namespace Entidades;
 using namespace Obstaculos;
 using namespace Personagens;
 
-Plataforma::Plataforma(sf::Vector2f pos) : Obstaculo() {
+Plataforma::Plataforma(sf::Vector2f pos, float larg) :
+    Obstaculo(),
+    largura(larg)
+{
 	danoso = false;
 
     sf::Texture* tex = carregarTextura("assets/plataforma.png");
     if (tex) {
         figura = new sf::Sprite(*tex);
-        largura = static_cast<float>(tex->getSize().x); // 64px
-        altura = static_cast<float>(tex->getSize().y);  // 14px
-		//para aumentar o tamanho da plataforma 
-        figura->setScale({ 2.5f, 2.5f });
-        largura *= 2.5f;
-        altura *= 2.5f;
+        float larguraTex = static_cast<float>(tex->getSize().x); // 64px
+        float alturaTex = static_cast<float>(tex->getSize().y);  // 14px
+        float escalaX = (larguraTex > 0.f) ? (this->largura / larguraTex) : 2.5f;
+        float escalaY = 2.5f;
+		//para aumentar o tamanho da plataforma usando a largura configurada
+        figura->setScale({ escalaX, escalaY });
+        Ente::largura = this->largura;
+        altura = alturaTex * escalaY;
+    }
+    else {
+        Ente::largura = this->largura;
     }
     coordenada.setPosicao(pos);
     if (figura)
@@ -60,5 +68,25 @@ void Plataforma::obstaculizar(Personagens::Jogador* pJogador) {
         relogioDano.restart();
         std::cout << "[Plataforma] Jogador sofreu dano da plataforma! Vidas restantes: "
                   << pJogador->getNumVidas() << std::endl;
+    }
+}
+
+float Plataforma::getLargura() const {
+    return largura;
+}
+
+void Plataforma::setLargura(float larg) {
+    if (larg <= 0.f)
+        return;
+
+    largura = larg;
+    Ente::largura = larg;
+
+    if (figura) {
+        float larguraTex = static_cast<float>(figura->getTexture().getSize().x);
+        if (larguraTex > 0.f) {
+            sf::Vector2f escalaAtual = figura->getScale();
+            figura->setScale({ largura / larguraTex, escalaAtual.y });
+        }
     }
 }

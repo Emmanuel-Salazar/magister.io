@@ -9,8 +9,9 @@ using namespace Magisterio;
 using namespace Entidades;
 using namespace Personagens;
 
-Goblin::Goblin(sf::Vector2f pos) :
-    Inimigo(2, 45.f + static_cast<float>(std::rand() % 20))
+Goblin::Goblin(sf::Vector2f pos, float raioPerseguicao) :
+    Inimigo(2, 45.f + static_cast<float>(std::rand() % 20)),
+    raio(raioPerseguicao)
 {
     sf::Texture* tex = carregarTextura("assets/goblin.png");
     if (tex) {
@@ -40,12 +41,15 @@ void Goblin::perseguir() {
     if (pAlvo) {
         sf::Vector2f posAlvo = pAlvo->getCoordenada();
         float dx = posAlvo.x - posGoblin.x;
+        float dy = posAlvo.y - posGoblin.y;
 
-        if (dx > 8.f) {
-            posGoblin.x += velocidade * dt;
-        }
-        else if (dx < -8.f) {
-            posGoblin.x -= velocidade * dt;
+        if (std::hypot(dx, dy) <= raio) {
+            if (dx > 8.f) {
+                posGoblin.x += velocidade * dt;
+            }
+            else if (dx < -8.f) {
+                posGoblin.x -= velocidade * dt;
+            }
         }
     }
 
@@ -83,4 +87,13 @@ void Goblin::danificar(Jogador* pJogador) {
         std::cout << "[Goblin] Jogador atingido pelo goblin! Vidas restantes: "
                   << pJogador->getNumVidas() << std::endl;
     }
+}
+
+float Goblin::getRaio() const {
+    return raio;
+}
+
+void Goblin::setRaio(float r) {
+    if (r >= 0.f)
+        raio = r;
 }
