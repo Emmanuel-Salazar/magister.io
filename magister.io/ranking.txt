@@ -1,0 +1,2 @@
+manito;110
+jose;50

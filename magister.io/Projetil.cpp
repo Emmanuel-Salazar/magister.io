@@ -1,4 +1,5 @@
 #include "Projetil.hpp"
+#include "Jogador.hpp"
 #include "GerenciadorGrafico.hpp"
 
 using namespace Magisterio;
@@ -63,7 +64,19 @@ void Projetil::executar() {
 	setCoordenada(pos);
 }
 
-void Projetil::salvar() {}
+void Projetil::salvar() {
+	if (!ativo)
+		return;
+	salvarDataBuffer();
+	if (buffer && buffer->is_open()) {
+		sf::Vector2f pos = getCoordenada();
+		int idDono = pDono ? pDono->getIdJogador() : 0;
+		(*buffer) << "PROJETIL " << pos.x << ' ' << pos.y << ' '
+		          << velocidadeX << ' ' << (doJogador ? 1 : 0) << ' '
+		          << dano << ' ' << idDono << '\n';
+		buffer->close();
+	}
+}
 
 void Projetil::lancar() {
 	ativo = true;

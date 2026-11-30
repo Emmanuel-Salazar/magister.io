@@ -22,7 +22,18 @@ int Inimigo::indiceJogador(const Jogador* pJogador) const {
 	return (pJogador && pJogador->getIdJogador() == 2) ? 1 : 0;
 }
 
-void Inimigo::salvar() {}
+void Inimigo::salvar() {
+	if (numVidas <= 0)
+		return;
+	salvarDataBuffer();
+	if (buffer && buffer->is_open()) {
+		sf::Vector2f pos = getCoordenada();
+		(*buffer) << "INIMIGO " << pos.x << ' ' << pos.y << ' '
+		          << numVidas << ' ' << velocidade << ' ' << velY << ' '
+		          << limiteMinX << ' ' << limiteMaxX << '\n';
+		buffer->close();
+	}
+}
 
 void Inimigo::danificar(Jogador* pJogador) {
 	if (!pJogador)

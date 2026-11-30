@@ -8,9 +8,14 @@
 #include "GerenciadorColisoes.hpp"
 #include <vector>
 
+namespace Magisterio {
+    class Jogo;
+}
+
 namespace Magisterio::Fases {
 
     class Fase : public Ente {
+        friend class Magisterio::Jogo;
      protected:
         Entidades::Personagens::Jogador* pJ1;
         Entidades::Personagens::Jogador* pJ2;

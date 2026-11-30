@@ -172,7 +172,18 @@ void Jogador::executar()
 	mover(dt);
 }
 
-void Jogador::salvar() {}
+void Jogador::salvar()
+{
+	salvarDataBuffer();
+	if (buffer && buffer->is_open()) {
+		sf::Vector2f pos = getCoordenada();
+		(*buffer) << "JOGADOR " << idJogador << ' '
+		          << pos.x << ' ' << pos.y << ' '
+		          << numVidas << ' ' << pontos << ' ' << velY << ' '
+		          << nome << '\n';
+		buffer->close();
+	}
+}
 
 void Jogador::addPontos(int valor)
 {

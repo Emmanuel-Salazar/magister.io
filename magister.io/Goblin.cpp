@@ -74,7 +74,18 @@ void Goblin::executar() {
     perseguir();
 }
 
-void Goblin::salvar() {}
+void Goblin::salvar() {
+    if (numVidas <= 0)
+        return;
+    salvarDataBuffer();
+    if (buffer && buffer->is_open()) {
+        sf::Vector2f pos = getCoordenada();
+        (*buffer) << "GOBLIN " << pos.x << ' ' << pos.y << ' '
+                  << numVidas << ' ' << velocidade << ' ' << velY << ' '
+                  << limiteMinX << ' ' << limiteMaxX << ' ' << raio << '\n';
+        buffer->close();
+    }
+}
 
 void Goblin::danificar(Jogador* pJogador) {
     if (!pJogador)

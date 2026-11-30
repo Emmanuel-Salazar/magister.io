@@ -14,6 +14,7 @@ namespace Magisterio {
         Nenhuma,
         JogarFase1,
         JogarFase2,
+        CarregarJogo,
         Ranking,
         ComoJogar,
         Retomar,
@@ -22,6 +23,7 @@ namespace Magisterio {
         Iniciar2Jogadores,
         ConfirmarSaida,
         CancelarSaida,
+        SalvarPartida,
         VoltarMenuFaseConcluida,
         AvancarFase2
     };
@@ -42,7 +44,7 @@ namespace Magisterio {
         TelaMenu telaAtual;
         unsigned int opcaoSelecionada;
         unsigned int opcaoJogadores;
-        unsigned int opcaoConfirmacao; // 0 = Recusar (esquerda), 1 = Aceitar (direita)
+        unsigned int opcaoConfirmacao; // 0 = Continuar, 1 = Salvar, 2 = Sair
         unsigned int opcaoFimFase1;
         bool pedindoDoisJogadores;
         int campoNomeAtivo; // 0 = Jogador 1, 1 = Jogador 2
@@ -53,6 +55,7 @@ namespace Magisterio {
 
         sf::RectangleShape botaoFase1;
         sf::RectangleShape botaoFase2;
+        sf::RectangleShape botaoCarregar;
         sf::RectangleShape botaoRanking;
         sf::RectangleShape botaoComoJogar;
         sf::RectangleShape botaoSair;
@@ -88,11 +91,13 @@ namespace Magisterio {
         sf::RectangleShape fundoConfirmacao;
         sf::RectangleShape caixaConfirmacao;
         sf::RectangleShape botaoRecusar;
+        sf::RectangleShape botaoSalvar;
         sf::RectangleShape botaoAceitar;
 
         std::optional<sf::Text> textoTituloConfirmacao;
         std::optional<sf::Text> textoAvisoConfirmacao;
         std::optional<sf::Text> textoRecusar;
+        std::optional<sf::Text> textoSalvar;
         std::optional<sf::Text> textoAceitar;
 
         sf::RectangleShape botaoVoltarMenuFase1;

@@ -87,7 +87,18 @@ void SenhorTemebroso::executar() {
     perseguir();
 }
 
-void SenhorTemebroso::salvar() {}
+void SenhorTemebroso::salvar() {
+    if (numVidas <= 0)
+        return;
+    salvarDataBuffer();
+    if (buffer && buffer->is_open()) {
+        sf::Vector2f pos = getCoordenada();
+        (*buffer) << "SENHOR " << pos.x << ' ' << pos.y << ' '
+                  << numVidas << ' ' << velocidade << ' ' << velY << ' '
+                  << limiteMinX << ' ' << limiteMaxX << '\n';
+        buffer->close();
+    }
+}
 
 short SenhorTemebroso::getForca() const { return forca; }
 

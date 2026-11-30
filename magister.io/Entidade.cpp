@@ -13,5 +13,11 @@ Entidade::~Entidade()
     buffer = nullptr;
 }
 
-void Entidade::salvarDataBuffer() {}
+void Entidade::salvarDataBuffer()
+{
+    if (!buffer)
+        buffer = new std::ofstream();
+    if (!buffer->is_open())
+        buffer->open("save.txt", std::ios::app);
+}
 

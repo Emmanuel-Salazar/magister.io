@@ -4,6 +4,8 @@ using namespace Magisterio;
 using namespace Listas;
 using namespace Entidades;
 
+
+//Seguindo como base códigos do professor Simao
 ListaEntidades::ListaEntidades() = default;
 ListaEntidades::~ListaEntidades() 
 {

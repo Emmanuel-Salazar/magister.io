@@ -70,7 +70,18 @@ void Esqueleto::executar() {
     setCoordenada(pos);
 }
 
-void Esqueleto::salvar() {}
+void Esqueleto::salvar() {
+    if (numVidas <= 0)
+        return;
+    salvarDataBuffer();
+    if (buffer && buffer->is_open()) {
+        sf::Vector2f pos = getCoordenada();
+        (*buffer) << "ESQUELETO " << pos.x << ' ' << pos.y << ' '
+                  << numVidas << ' ' << velocidade << ' ' << velY << ' '
+                  << limiteMinX << ' ' << limiteMaxX << '\n';
+        buffer->close();
+    }
+}
 
 void Esqueleto::danificar(Jogador* pJogador) {
     if (!pJogador)

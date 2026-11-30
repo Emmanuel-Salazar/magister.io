@@ -22,11 +22,12 @@ Menu::Menu()
     campoNomeAtivo(0),
     nomeJogador1(""),
     nomeJogador2(""),
-    botaoFase1({ 300.f, 64.f }),
-    botaoFase2({ 300.f, 64.f }),
-    botaoRanking({ 300.f, 64.f }),
-    botaoComoJogar({ 300.f, 64.f }),
-    botaoSair({ 300.f, 64.f }),
+    botaoFase1({ 300.f, 56.f }),
+    botaoFase2({ 300.f, 56.f }),
+    botaoCarregar({ 300.f, 56.f }),
+    botaoRanking({ 300.f, 56.f }),
+    botaoComoJogar({ 300.f, 56.f }),
+    botaoSair({ 300.f, 56.f }),
     botao1Jogador({ 300.f, 80.f }),
     botao2Jogadores({ 300.f, 80.f }),
     botaoVoltarJogadores({ 300.f, 80.f }),
@@ -39,8 +40,9 @@ Menu::Menu()
     botaoVoltarRanking({ 300.f, 70.f }),
     fundoConfirmacao({ 800.f, 600.f }),
     caixaConfirmacao({ 580.f, 270.f }),
-    botaoRecusar({ 220.f, 80.f }),
-    botaoAceitar({ 220.f, 80.f }),
+    botaoRecusar({ 165.f, 70.f }),
+    botaoSalvar({ 165.f, 70.f }),
+    botaoAceitar({ 165.f, 70.f }),
     botaoVoltarMenuFase1({ 220.f, 80.f }),
     botaoSeguirFase2({ 220.f, 80.f })
 {
@@ -52,12 +54,13 @@ Menu::Menu()
         figura->setScale({ escalaX, escalaY });
     }
 
-    // Menu principal (5 botoes)
-    botaoFase1.setPosition({ 250.f, 130.f });
-    botaoFase2.setPosition({ 250.f, 212.f });
-    botaoRanking.setPosition({ 250.f, 294.f });
-    botaoComoJogar.setPosition({ 250.f, 376.f });
-    botaoSair.setPosition({ 250.f, 458.f });
+    // Menu principal (6 botoes)
+    botaoFase1.setPosition({ 250.f, 115.f });
+    botaoFase2.setPosition({ 250.f, 185.f });
+    botaoCarregar.setPosition({ 250.f, 255.f });
+    botaoRanking.setPosition({ 250.f, 325.f });
+    botaoComoJogar.setPosition({ 250.f, 395.f });
+    botaoSair.setPosition({ 250.f, 465.f });
 
     // Submenu de selecao de jogadores
     botao1Jogador.setPosition({ 250.f, 200.f });
@@ -96,8 +99,9 @@ Menu::Menu()
     caixaConfirmacao.setOutlineThickness(2.f);
     caixaConfirmacao.setOutlineColor(sf::Color(70, 70, 90));
 
-    botaoRecusar.setPosition({ 150.f, 320.f });
-    botaoAceitar.setPosition({ 430.f, 320.f });
+    botaoRecusar.setPosition({ 132.5f, 330.f });
+    botaoSalvar.setPosition({ 317.5f, 330.f });
+    botaoAceitar.setPosition({ 502.5f, 330.f });
 
     botaoVoltarMenuFase1.setPosition({ 150.f, 320.f });
     botaoSeguirFase2.setPosition({ 430.f, 320.f });
@@ -171,7 +175,7 @@ Menu::Menu()
     textoVoltarRanking->setFillColor(sf::Color::White);
     centralizarNoBotao(*textoVoltarRanking, botaoVoltarRanking);
 
-    textoTituloConfirmacao.emplace(fonte, sf::String("SAIR PARA O MENU?"), 30);
+    textoTituloConfirmacao.emplace(fonte, sf::String("JOGO PAUSADO"), 30);
     textoTituloConfirmacao->setFillColor(sf::Color::White);
     sf::FloatRect boundsTitulo = textoTituloConfirmacao->getLocalBounds();
     textoTituloConfirmacao->setPosition({
@@ -179,7 +183,7 @@ Menu::Menu()
         195.f
     });
 
-    textoAvisoConfirmacao.emplace(fonte, sf::String(L"Voc\u00EA perder\u00E1 o progresso caso saia."), 19);
+    textoAvisoConfirmacao.emplace(fonte, sf::String(L"Escolha uma op\u00E7\u00E3o (Sair salva a pontua\u00E7\u00E3o)."), 19);
     textoAvisoConfirmacao->setFillColor(sf::Color(200, 200, 215));
     sf::FloatRect boundsAviso = textoAvisoConfirmacao->getLocalBounds();
     textoAvisoConfirmacao->setPosition({
@@ -187,11 +191,15 @@ Menu::Menu()
         255.f
     });
 
-    textoRecusar.emplace(fonte, sf::String("RECUSAR"), 30);
+    textoRecusar.emplace(fonte, sf::String("CONTINUAR"), 24);
     textoRecusar->setFillColor(sf::Color::White);
     centralizarNoBotao(*textoRecusar, botaoRecusar);
 
-    textoAceitar.emplace(fonte, sf::String("ACEITAR"), 30);
+    textoSalvar.emplace(fonte, sf::String("SALVAR"), 24);
+    textoSalvar->setFillColor(sf::Color::White);
+    centralizarNoBotao(*textoSalvar, botaoSalvar);
+
+    textoAceitar.emplace(fonte, sf::String("SAIR"), 24);
     textoAceitar->setFillColor(sf::Color::White);
     centralizarNoBotao(*textoAceitar, botaoAceitar);
 
@@ -233,14 +241,15 @@ void Menu::executar()
 {
     opcoesMenu.clear();
 
-    opcoesMenu.emplace_back(sf::Text(fonte, "FASE 1", 28));
-    opcoesMenu.emplace_back(sf::Text(fonte, "FASE 2", 28));
-    opcoesMenu.emplace_back(sf::Text(fonte, "RANKING", 28));
-    opcoesMenu.emplace_back(sf::Text(fonte, "COMO JOGAR?", 28));
-    opcoesMenu.emplace_back(sf::Text(fonte, "SAIR", 28));
+    opcoesMenu.emplace_back(sf::Text(fonte, "FASE 1", 26));
+    opcoesMenu.emplace_back(sf::Text(fonte, "FASE 2", 26));
+    opcoesMenu.emplace_back(sf::Text(fonte, "CARREGAR JOGO", 26));
+    opcoesMenu.emplace_back(sf::Text(fonte, "RANKING", 26));
+    opcoesMenu.emplace_back(sf::Text(fonte, "COMO JOGAR?", 26));
+    opcoesMenu.emplace_back(sf::Text(fonte, "SAIR", 26));
 
-    const sf::RectangleShape* botoes[5] = {
-        &botaoFase1, &botaoFase2, &botaoRanking, &botaoComoJogar, &botaoSair
+    const sf::RectangleShape* botoes[6] = {
+        &botaoFase1, &botaoFase2, &botaoCarregar, &botaoRanking, &botaoComoJogar, &botaoSair
     };
 
     int idx = 0;
@@ -467,11 +476,11 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
     {
         if (tecla->code == sf::Keyboard::Key::Up)
         {
-            opcaoSelecionada = (opcaoSelecionada > 0) ? opcaoSelecionada - 1 : 4;
+            opcaoSelecionada = (opcaoSelecionada > 0) ? opcaoSelecionada - 1 : 5;
         }
         else if (tecla->code == sf::Keyboard::Key::Down)
         {
-            opcaoSelecionada = (opcaoSelecionada < 4) ? opcaoSelecionada + 1 : 0;
+            opcaoSelecionada = (opcaoSelecionada < 5) ? opcaoSelecionada + 1 : 0;
         }
         else if (tecla->code == sf::Keyboard::Key::Enter)
         {
@@ -479,9 +488,10 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
             {
             case 0: return OpcaoMenu::JogarFase1;
             case 1: return OpcaoMenu::JogarFase2;
-            case 2: return OpcaoMenu::Ranking;
-            case 3: return OpcaoMenu::ComoJogar;
-            case 4: return OpcaoMenu::Sair;
+            case 2: return OpcaoMenu::CarregarJogo;
+            case 3: return OpcaoMenu::Ranking;
+            case 4: return OpcaoMenu::ComoJogar;
+            case 5: return OpcaoMenu::Sair;
             default: return OpcaoMenu::Nenhuma;
             }
         }
@@ -502,12 +512,14 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
             opcaoSelecionada = 0;
         else if (botaoFase2.getGlobalBounds().contains(posMouse))
             opcaoSelecionada = 1;
-        else if (botaoRanking.getGlobalBounds().contains(posMouse))
+        else if (botaoCarregar.getGlobalBounds().contains(posMouse))
             opcaoSelecionada = 2;
-        else if (botaoComoJogar.getGlobalBounds().contains(posMouse))
+        else if (botaoRanking.getGlobalBounds().contains(posMouse))
             opcaoSelecionada = 3;
-        else if (botaoSair.getGlobalBounds().contains(posMouse))
+        else if (botaoComoJogar.getGlobalBounds().contains(posMouse))
             opcaoSelecionada = 4;
+        else if (botaoSair.getGlobalBounds().contains(posMouse))
+            opcaoSelecionada = 5;
     }
 
     if (const auto* clique = evento.getIf<sf::Event::MouseButtonPressed>())
@@ -529,19 +541,24 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
                 opcaoSelecionada = 1;
                 return OpcaoMenu::JogarFase2;
             }
-            else if (botaoRanking.getGlobalBounds().contains(posMouse))
+            else if (botaoCarregar.getGlobalBounds().contains(posMouse))
             {
                 opcaoSelecionada = 2;
+                return OpcaoMenu::CarregarJogo;
+            }
+            else if (botaoRanking.getGlobalBounds().contains(posMouse))
+            {
+                opcaoSelecionada = 3;
                 return OpcaoMenu::Ranking;
             }
             else if (botaoComoJogar.getGlobalBounds().contains(posMouse))
             {
-                opcaoSelecionada = 3;
+                opcaoSelecionada = 4;
                 return OpcaoMenu::ComoJogar;
             }
             else if (botaoSair.getGlobalBounds().contains(posMouse))
             {
-                opcaoSelecionada = 4;
+                opcaoSelecionada = 5;
                 return OpcaoMenu::Sair;
             }
         }
@@ -678,12 +695,14 @@ void Menu::desenhar(sf::RenderTarget& destino)
     // Menu principal
     botaoFase1.setFillColor(opcaoSelecionada == 0 ? sf::Color::Green : sf::Color(70, 70, 90));
     botaoFase2.setFillColor(opcaoSelecionada == 1 ? sf::Color::Green : sf::Color(70, 70, 90));
-    botaoRanking.setFillColor(opcaoSelecionada == 2 ? sf::Color::Green : sf::Color(70, 70, 90));
-    botaoComoJogar.setFillColor(opcaoSelecionada == 3 ? sf::Color::Green : sf::Color(70, 70, 90));
-    botaoSair.setFillColor(opcaoSelecionada == 4 ? sf::Color::Red : sf::Color(70, 70, 90));
+    botaoCarregar.setFillColor(opcaoSelecionada == 2 ? sf::Color(50, 140, 230) : sf::Color(70, 70, 90));
+    botaoRanking.setFillColor(opcaoSelecionada == 3 ? sf::Color::Green : sf::Color(70, 70, 90));
+    botaoComoJogar.setFillColor(opcaoSelecionada == 4 ? sf::Color::Green : sf::Color(70, 70, 90));
+    botaoSair.setFillColor(opcaoSelecionada == 5 ? sf::Color::Red : sf::Color(70, 70, 90));
 
     destino.draw(botaoFase1);
     destino.draw(botaoFase2);
+    destino.draw(botaoCarregar);
     destino.draw(botaoRanking);
     destino.draw(botaoComoJogar);
     destino.draw(botaoSair);
@@ -698,15 +717,16 @@ void Menu::desenhar(sf::RenderTarget& destino)
 void Menu::mostrarConfirmacaoSaida()
 {
     confirmandoSaida = true;
-    opcaoConfirmacao = 0; // Recusar selecionado por padrao
+    opcaoConfirmacao = 0; // Continuar selecionado por padrao
 
     if (textoAvisoConfirmacao.has_value()) {
-        std::wstring msg = L"Voc\u00EA perder\u00E1 o progresso caso saia.";
+        std::wstring msg = L"Sair salva a pontua\u00E7\u00E3o no ranking.";
         if (pJogo) {
-            msg = L"Voc\u00EA perder\u00E1 o progresso (" +
+            msg = L"Pontua\u00E7\u00E3o atual: " +
                   std::to_wstring(pJogo->getPontosPartidaAtual()) +
-                  L" pts) caso saia.";
+                  L" pts (Sair salva no ranking).";
         }
+        textoAvisoConfirmacao->setFillColor(sf::Color(200, 200, 215));
         textoAvisoConfirmacao->setString(sf::String(msg));
         sf::FloatRect boundsAviso = textoAvisoConfirmacao->getLocalBounds();
         textoAvisoConfirmacao->setPosition({
@@ -731,14 +751,34 @@ OpcaoMenu Menu::processarEventoConfirmacao(const sf::Event& evento)
     if (!confirmandoSaida)
         return OpcaoMenu::Nenhuma;
 
+    auto marcarSalvo = [this]() {
+        if (textoAvisoConfirmacao.has_value()) {
+            textoAvisoConfirmacao->setFillColor(sf::Color(120, 235, 140));
+            textoAvisoConfirmacao->setString(sf::String(L"Partida salva com sucesso!"));
+            sf::FloatRect boundsAviso = textoAvisoConfirmacao->getLocalBounds();
+            textoAvisoConfirmacao->setPosition({
+                400.f - (boundsAviso.size.x / 2.f) - boundsAviso.position.x,
+                255.f
+            });
+        }
+    };
+
     if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>())
     {
         if (tecla->code == sf::Keyboard::Key::Left || tecla->code == sf::Keyboard::Key::A)
-            opcaoConfirmacao = 0;
+            opcaoConfirmacao = (opcaoConfirmacao > 0) ? opcaoConfirmacao - 1 : 2;
         else if (tecla->code == sf::Keyboard::Key::Right || tecla->code == sf::Keyboard::Key::D)
-            opcaoConfirmacao = 1;
+            opcaoConfirmacao = (opcaoConfirmacao < 2) ? opcaoConfirmacao + 1 : 0;
         else if (tecla->code == sf::Keyboard::Key::Enter)
-            return opcaoConfirmacao == 1 ? OpcaoMenu::ConfirmarSaida : OpcaoMenu::CancelarSaida;
+        {
+            if (opcaoConfirmacao == 0)
+                return OpcaoMenu::CancelarSaida;
+            if (opcaoConfirmacao == 1) {
+                marcarSalvo();
+                return OpcaoMenu::SalvarPartida;
+            }
+            return OpcaoMenu::ConfirmarSaida;
+        }
         else if (tecla->code == sf::Keyboard::Key::Escape)
             return OpcaoMenu::CancelarSaida;
     }
@@ -752,8 +792,10 @@ OpcaoMenu Menu::processarEventoConfirmacao(const sf::Event& evento)
 
         if (botaoRecusar.getGlobalBounds().contains(posMouse))
             opcaoConfirmacao = 0;
-        else if (botaoAceitar.getGlobalBounds().contains(posMouse))
+        else if (botaoSalvar.getGlobalBounds().contains(posMouse))
             opcaoConfirmacao = 1;
+        else if (botaoAceitar.getGlobalBounds().contains(posMouse))
+            opcaoConfirmacao = 2;
     }
 
     if (const auto* clique = evento.getIf<sf::Event::MouseButtonPressed>())
@@ -770,9 +812,15 @@ OpcaoMenu Menu::processarEventoConfirmacao(const sf::Event& evento)
                 opcaoConfirmacao = 0;
                 return OpcaoMenu::CancelarSaida;
             }
-            else if (botaoAceitar.getGlobalBounds().contains(posMouse))
+            else if (botaoSalvar.getGlobalBounds().contains(posMouse))
             {
                 opcaoConfirmacao = 1;
+                marcarSalvo();
+                return OpcaoMenu::SalvarPartida;
+            }
+            else if (botaoAceitar.getGlobalBounds().contains(posMouse))
+            {
+                opcaoConfirmacao = 2;
                 return OpcaoMenu::ConfirmarSaida;
             }
         }
@@ -790,9 +838,11 @@ void Menu::desenharConfirmacao(sf::RenderWindow& destino)
     destino.draw(caixaConfirmacao);
 
     botaoRecusar.setFillColor(opcaoConfirmacao == 0 ? sf::Color::Green : sf::Color(70, 70, 90));
-    botaoAceitar.setFillColor(opcaoConfirmacao == 1 ? sf::Color::Red : sf::Color(70, 70, 90));
+    botaoSalvar.setFillColor(opcaoConfirmacao == 1 ? sf::Color(50, 140, 230) : sf::Color(70, 70, 90));
+    botaoAceitar.setFillColor(opcaoConfirmacao == 2 ? sf::Color::Red : sf::Color(70, 70, 90));
 
     destino.draw(botaoRecusar);
+    destino.draw(botaoSalvar);
     destino.draw(botaoAceitar);
 
     if (textoTituloConfirmacao.has_value())
@@ -801,6 +851,8 @@ void Menu::desenharConfirmacao(sf::RenderWindow& destino)
         destino.draw(*textoAvisoConfirmacao);
     if (textoRecusar.has_value())
         destino.draw(*textoRecusar);
+    if (textoSalvar.has_value())
+        destino.draw(*textoSalvar);
     if (textoAceitar.has_value())
         destino.draw(*textoAceitar);
 }

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <iostream>
 
+//Seguindo como base códigos do professor Simao
 namespace Magisterio::Listas {
 
 	template <class TL>
