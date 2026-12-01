@@ -34,14 +34,11 @@ SenhorTemebroso::SenhorTemebroso(sf::Vector2f pos) :
 
 SenhorTemebroso::~SenhorTemebroso() = default;
 
-void SenhorTemebroso::perseguir() {
-    float dt = relogioMovimento.restart().asSeconds();
-    if (dt > 0.05f)
-        dt = 0.05f;
-
-    sf::Vector2f posMago = getCoordenada();
+void SenhorTemebroso::executar() {
+    direcaoX = 0;
 
     if (pAlvo) {
+        sf::Vector2f posMago = getCoordenada();
         sf::Vector2f posAlvo = pAlvo->getCoordenada();
 
         float centroMagoX = posMago.x + (largura * 0.5f);
@@ -57,13 +54,35 @@ void SenhorTemebroso::perseguir() {
 
         if (ativo) {
             if (dx > 10.f) {
-                posMago.x += velocidade * dt;
+                direcaoX = 1;
+                if (figura) {
+                    float escalaY = figura->getScale().y;
+                    figura->setOrigin({ 0.f, 0.f });
+                    figura->setScale({ std::abs(escalaY), escalaY });
+                }
             }
             else if (dx < -10.f) {
-                posMago.x -= velocidade * dt;
+                direcaoX = -1;
+                if (figura) {
+                    float texW = static_cast<float>(figura->getTexture().getSize().x);
+                    float escalaY = figura->getScale().y;
+                    figura->setOrigin({ texW, 0.f });
+                    figura->setScale({ -std::abs(escalaY), escalaY });
+                }
             }
         }
     }
+
+    mover();
+}
+
+void SenhorTemebroso::mover() {
+    float dt = relogioMovimento.restart().asSeconds();
+    if (dt > 0.05f)
+        dt = 0.05f;
+
+    sf::Vector2f posMago = getCoordenada();
+    posMago.x += static_cast<float>(direcaoX) * velocidade * dt;
 
     velY += gravidade * dt;
     posMago.y += velY * dt;
@@ -81,10 +100,6 @@ void SenhorTemebroso::perseguir() {
     }
 
     setCoordenada(posMago);
-}
-
-void SenhorTemebroso::executar() {
-    perseguir();
 }
 
 void SenhorTemebroso::salvar() {

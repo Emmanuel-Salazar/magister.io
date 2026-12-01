@@ -11,6 +11,7 @@ Personagem::Personagem(int vidas, float vel):
 	velocidade(vel),
 	velY(0.f),
 	gravidade(1200.f),
+	direcaoX(0),
 	sofrendoDano(false)
 {
 }

@@ -31,27 +31,46 @@ Goblin::Goblin(sf::Vector2f pos, float raioPerseguicao) :
 
 Goblin::~Goblin() = default;
 
-void Goblin::perseguir() {
-    float dt = relogioMovimento.restart().asSeconds();
-    if (dt > 0.05f)
-        dt = 0.05f;
-
-    sf::Vector2f posGoblin = getCoordenada();
+void Goblin::executar() {
+    direcaoX = 0;
 
     if (pAlvo) {
+        sf::Vector2f posGoblin = getCoordenada();
         sf::Vector2f posAlvo = pAlvo->getCoordenada();
         float dx = posAlvo.x - posGoblin.x;
         float dy = posAlvo.y - posGoblin.y;
 
         if (std::hypot(dx, dy) <= raio) {
             if (dx > 8.f) {
-                posGoblin.x += velocidade * dt;
+                direcaoX = 1;
+                if (figura) {
+                    float escalaY = figura->getScale().y;
+                    figura->setOrigin({ 0.f, 0.f });
+                    figura->setScale({ std::abs(escalaY), escalaY });
+                }
             }
             else if (dx < -8.f) {
-                posGoblin.x -= velocidade * dt;
+                direcaoX = -1;
+                if (figura) {
+                    float texW = static_cast<float>(figura->getTexture().getSize().x);
+                    float escalaY = figura->getScale().y;
+                    figura->setOrigin({ texW, 0.f });
+                    figura->setScale({ -std::abs(escalaY), escalaY });
+                }
             }
         }
     }
+
+    mover();
+}
+
+void Goblin::mover() {
+    float dt = relogioMovimento.restart().asSeconds();
+    if (dt > 0.05f)
+        dt = 0.05f;
+
+    sf::Vector2f posGoblin = getCoordenada();
+    posGoblin.x += static_cast<float>(direcaoX) * velocidade * dt;
 
     // Gravidade
     velY += gravidade * dt;
@@ -68,10 +87,6 @@ void Goblin::perseguir() {
     }
 
     setCoordenada(posGoblin);
-}
-
-void Goblin::executar() {
-    perseguir();
 }
 
 void Goblin::salvar() {

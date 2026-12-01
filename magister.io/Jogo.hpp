@@ -37,6 +37,7 @@ namespace Magisterio {
 		bool fonteHudCarregada;
 
 		void iniciarFase(int numFase, bool modoDoisJogadores);
+		void carregarJogo();
 		void avancarParaFase2();
 		void registrarRanking();
 		void desenharHudPontuacao(sf::RenderWindow& janela);

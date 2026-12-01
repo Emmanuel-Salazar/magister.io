@@ -5,6 +5,7 @@
 #include "GerenciadorGrafico.hpp"
 #include "Ente.hpp"
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 using namespace Magisterio;
@@ -57,15 +58,15 @@ Jogador::Jogador(int numJogador):
 
 Jogador::~Jogador() = default;
 
-void Jogador::mover(float deltaTime)
+void Jogador::executar()
 {
-	if (deltaTime > 0.05f)
-		deltaTime = 0.05f;
-
-	sf::Vector2f desloc{ 0.f, 0.f };
-
 	if (congelado && relogioCongelamento.getElapsedTime().asSeconds() >= duracaoCongelamento)
 		congelado = false;
+
+	if (sofrendoDano && relogioPiscaDano.getElapsedTime().asSeconds() >= 0.25f)
+		sofrendoDano = false;
+
+	direcaoX = 0;
 
 	if (idJogador == 1)
 	{
@@ -73,12 +74,12 @@ void Jogador::mover(float deltaTime)
 		{
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
 			{
-				desloc.x -= velocidade * deltaTime;
+				direcaoX -= 1;
 				direcaoOlhar = -1;
 			}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
 			{
-				desloc.x += velocidade * deltaTime;
+				direcaoX += 1;
 				direcaoOlhar = 1;
 			}
 		}
@@ -95,12 +96,12 @@ void Jogador::mover(float deltaTime)
 		{
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 			{
-				desloc.x -= velocidade * deltaTime;
+				direcaoX -= 1;
 				direcaoOlhar = -1;
 			}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 			{
-				desloc.x += velocidade * deltaTime;
+				direcaoX += 1;
 				direcaoOlhar = 1;
 			}
 		}
@@ -110,6 +111,31 @@ void Jogador::mover(float deltaTime)
 			noChao = false;
 		}
 	}
+
+	if (figura)
+	{
+		float texW = static_cast<float>(figura->getTexture().getSize().x);
+		float escalaY = figura->getScale().y;
+		if (direcaoOlhar >= 0) {
+			figura->setOrigin({ 0.f, 0.f });
+			figura->setScale({ std::abs(escalaY), escalaY });
+		}
+		else {
+			figura->setOrigin({ texW, 0.f });
+			figura->setScale({ -std::abs(escalaY), escalaY });
+		}
+	}
+
+	mover();
+}
+
+void Jogador::mover()
+{
+	float deltaTime = relogioMovimento.restart().asSeconds();
+	if (deltaTime > 0.05f)
+		deltaTime = 0.05f;
+
+	sf::Vector2f desloc{ static_cast<float>(direcaoX) * velocidade * deltaTime, 0.f };
 
 	velY += gravidade * deltaTime;
 	desloc.y = velY * deltaTime;
@@ -135,6 +161,16 @@ void Jogador::desenhar(sf::RenderTarget& destino)
 		}
 		else {
 			figura->setColor(corBase);
+		}
+		float texW = static_cast<float>(figura->getTexture().getSize().x);
+		float escalaY = figura->getScale().y;
+		if (direcaoOlhar >= 0) {
+			figura->setOrigin({ 0.f, 0.f });
+			figura->setScale({ std::abs(escalaY), escalaY });
+		}
+		else {
+			figura->setOrigin({ texW, 0.f });
+			figura->setScale({ -std::abs(escalaY), escalaY });
 		}
 		figura->setPosition(coordenada.getPosicao());
 		destino.draw(*figura);
@@ -164,12 +200,6 @@ Projetil* Jogador::dispararProjetil()
 	Projetil* pProj = new Projetil({ saidaX, saidaY }, static_cast<float>(direcaoOlhar) * 480.f, true, 1, "assets/bola_fogo_jogador.png", this);
 	pProj->lancar();
 	return pProj;
-}
-
-void Jogador::executar()
-{
-	float dt = relogioMovimento.restart().asSeconds();
-	mover(dt);
 }
 
 void Jogador::salvar()

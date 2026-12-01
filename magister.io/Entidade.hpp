@@ -16,6 +16,8 @@ namespace Magisterio::Entidades{
      protected:
         ofstream* buffer;
         sf::Clock relogioMovimento;
+        Coordenada coordenada;
+        Coordenada coordAnt;
 
         void salvarDataBuffer();
 
@@ -23,6 +25,13 @@ namespace Magisterio::Entidades{
 
         Entidade();
         virtual ~Entidade();
+
+        using Ente::desenhar;
+        void desenhar(sf::RenderTarget& destino) override;
+
+        sf::Vector2f getCoordenada() const;
+        sf::Vector2f getCoordAnt() const;
+        void setCoordenada(sf::Vector2f novaCoordenada);
 
         virtual void executar() = 0;
         virtual void salvar() = 0;

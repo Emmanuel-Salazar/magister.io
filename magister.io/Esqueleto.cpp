@@ -1,6 +1,7 @@
 #include "Esqueleto.hpp"
 #include "Jogador.hpp"
 #include "GerenciadorGrafico.hpp"
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 
@@ -32,16 +33,33 @@ Esqueleto::~Esqueleto() = default;
 
 
 void Esqueleto::executar() {
-    float dt = relogioMovimento.restart().asSeconds();
-    if (dt > 0.05f)
-        dt = 0.05f;
-
     if (relogioTrocaDirecao.getElapsedTime().asSeconds() >= intervaloTroca) {
         if (std::rand() % 2 == 0)
             velocidade = -velocidade;
         intervaloTroca = 1.2f + static_cast<float>(std::rand() % 23) * 0.1f;
         relogioTrocaDirecao.restart();
     }
+
+    mover();
+
+    if (figura) {
+        float texW = static_cast<float>(figura->getTexture().getSize().x);
+        float escalaY = figura->getScale().y;
+        if (velocidade >= 0.f) {
+            figura->setOrigin({ 0.f, 0.f });
+            figura->setScale({ std::abs(escalaY), escalaY });
+        }
+        else {
+            figura->setOrigin({ texW, 0.f });
+            figura->setScale({ -std::abs(escalaY), escalaY });
+        }
+    }
+}
+
+void Esqueleto::mover() {
+    float dt = relogioMovimento.restart().asSeconds();
+    if (dt > 0.05f)
+        dt = 0.05f;
 
     sf::Vector2f pos = getCoordenada();
     pos.x += velocidade * dt;

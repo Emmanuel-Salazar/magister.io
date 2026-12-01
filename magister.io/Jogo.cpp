@@ -93,6 +93,154 @@ void Magisterio::Jogo::iniciarFase(int numFase, bool modoDoisJogadores)
 	menuAtivo = false;
 }
 
+void Magisterio::Jogo::carregarJogo()
+{
+	std::ifstream arqSave("save.txt");
+	if (!arqSave.is_open())
+		return;
+
+	std::string linha;
+	if (!std::getline(arqSave, linha))
+		return;
+
+	std::istringstream issCab(linha);
+	std::string tagCab;
+	int numFaseSalva = 1;
+	int modo2PSalvo = 0;
+	if (!(issCab >> tagCab >> numFaseSalva >> modo2PSalvo) || tagCab != "FASE")
+		return;
+
+	faseSelecionada = (numFaseSalva == 2) ? 2 : 1;
+	doisJogadores = (modo2PSalvo != 0);
+
+	jogadorUm.resetar();
+	jogadorDois.resetar();
+
+	if (faseSelecionada == 2)
+		faseAtual = &faseSegunda;
+	else
+		faseAtual = &fase;
+
+	faseAtual->limparEntidades();
+	faseAtual->setJogadores(&jogadorUm, doisJogadores ? &jogadorDois : nullptr);
+
+	while (std::getline(arqSave, linha)) {
+		if (linha.empty())
+			continue;
+
+		std::istringstream iss(linha);
+		std::string tipo;
+		iss >> tipo;
+
+		if (tipo == "JOGADOR") {
+			int idJog = 1, vidas = 14, pts = 0;
+			float x = 0.f, y = 500.f, velY = 0.f;
+			if (iss >> idJog >> x >> y >> vidas >> pts >> velY) {
+				std::string nomeJog;
+				std::getline(iss >> std::ws, nomeJog);
+				Jogador& alvo = (idJog == 2) ? jogadorDois : jogadorUm;
+				alvo.setNome(nomeJog);
+				alvo.setCoordenada({ x, y });
+				alvo.setNumVidas(vidas);
+				alvo.addPontos(pts);
+				alvo.setVelY(velY);
+				alvo.reiniciarRelogio();
+			}
+		}
+		else if (tipo == "PLATAFORMA") {
+			float x = 0.f, y = 0.f, larg = 160.f;
+			if (iss >> x >> y >> larg) {
+				auto* pPlat = new Obstaculos::Plataforma({ x, y }, larg);
+				if (pPlat->getFigura())
+					faseAtual->plataformasCriadas.push_back(pPlat->getFigura()->getGlobalBounds());
+				faseAtual->entidades.inserir(pPlat);
+				faseAtual->gc.incluirObstaculo(pPlat);
+			}
+		}
+		else if (tipo == "GELO") {
+			float x = 0.f, y = 0.f, atrito = 0.4f;
+			if (iss >> x >> y >> atrito) {
+				auto* pGelo = new Obstaculos::Gelo({ x, y }, atrito);
+				faseAtual->entidades.inserir(pGelo);
+				faseAtual->gc.incluirObstaculo(pGelo);
+			}
+		}
+		else if (tipo == "LAVA") {
+			float x = 0.f, y = 0.f;
+			short dano = 1;
+			if (iss >> x >> y >> dano) {
+				auto* pLava = new Obstaculos::Lava({ x, y }, dano);
+				faseAtual->entidades.inserir(pLava);
+				faseAtual->gc.incluirObstaculo(pLava);
+			}
+		}
+		else if (tipo == "ESQUELETO") {
+			float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f;
+			int vidas = 1;
+			if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX) {
+				auto* pEsq = new Esqueleto({ x, y });
+				pEsq->setNumVidas(vidas);
+				pEsq->setVelocidade(vel);
+				pEsq->setVelY(velY);
+				pEsq->setLimitesPatrulha(minX, maxX);
+				faseAtual->entidades.inserir(pEsq);
+				faseAtual->gc.incluirInimigo(pEsq);
+			}
+		}
+		else if (tipo == "GOBLIN") {
+			float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f, raio = 1200.f;
+			int vidas = 2;
+			if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX >> raio) {
+				auto* pGob = new Goblin({ x, y }, raio);
+				pGob->setNumVidas(vidas);
+				pGob->setVelocidade(vel);
+				pGob->setVelY(velY);
+				pGob->setLimitesPatrulha(minX, maxX);
+				pGob->setAlvo(&jogadorUm);
+				faseAtual->entidades.inserir(pGob);
+				faseAtual->gc.incluirInimigo(pGob);
+			}
+		}
+		else if (tipo == "SENHOR") {
+			float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f;
+			int vidas = 3;
+			if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX) {
+				auto* pMago = new SenhorTemebroso({ x, y });
+				pMago->setNumVidas(vidas);
+				pMago->setVelocidade(vel);
+				pMago->setVelY(velY);
+				pMago->setLimitesPatrulha(minX, maxX);
+				pMago->setAlvo(&jogadorUm);
+				faseAtual->entidades.inserir(pMago);
+				faseAtual->gc.incluirInimigo(pMago);
+			}
+		}
+		else if (tipo == "PROJETIL") {
+			float x = 0.f, y = 0.f, velX = 480.f;
+			int ehJog = 1, dano = 1, idDono = 0;
+			if (iss >> x >> y >> velX >> ehJog >> dano >> idDono) {
+				Jogador* pDono = nullptr;
+				if (idDono == 1)
+					pDono = &jogadorUm;
+				else if (idDono == 2 && doisJogadores)
+					pDono = &jogadorDois;
+
+				std::string caminhoTex = (ehJog != 0)
+					? "assets/bola_fogo_jogador.png"
+					: "assets/bola_fogo_mago_tenebroso.png";
+				auto* pProj = new Projetil({ x, y }, velX, ehJog != 0, dano, caminhoTex, pDono);
+				pProj->lancar();
+				faseAtual->incluirProjetil(pProj);
+			}
+		}
+	}
+
+	menu.ocultar();
+	menu.ocultarFimFase1();
+	menu.ocultarConfirmacaoSaida();
+	menuAtivo = false;
+}
+
 void Magisterio::Jogo::avancarParaFase2()
 {
 	faseSelecionada = 2;
@@ -206,153 +354,8 @@ void Magisterio::Jogo::executar()
 					break;
 
 				case OpcaoMenu::CarregarJogo:
-				{
-					std::ifstream arqSave("save.txt");
-					if (!arqSave.is_open())
-						break;
-
-					std::string linha;
-					if (!std::getline(arqSave, linha))
-						break;
-
-					std::istringstream issCab(linha);
-					std::string tagCab;
-					int numFaseSalva = 1;
-					int modo2PSalvo = 0;
-					if (!(issCab >> tagCab >> numFaseSalva >> modo2PSalvo) || tagCab != "FASE")
-						break;
-
-					faseSelecionada = (numFaseSalva == 2) ? 2 : 1;
-					doisJogadores = (modo2PSalvo != 0);
-
-					jogadorUm.resetar();
-					jogadorDois.resetar();
-
-					if (faseSelecionada == 2)
-						faseAtual = &faseSegunda;
-					else
-						faseAtual = &fase;
-
-					faseAtual->limparEntidades();
-					faseAtual->setJogadores(&jogadorUm, doisJogadores ? &jogadorDois : nullptr);
-
-					while (std::getline(arqSave, linha)) {
-						if (linha.empty())
-							continue;
-
-						std::istringstream iss(linha);
-						std::string tipo;
-						iss >> tipo;
-
-						if (tipo == "JOGADOR") {
-							int idJog = 1, vidas = 14, pts = 0;
-							float x = 0.f, y = 500.f, velY = 0.f;
-							if (iss >> idJog >> x >> y >> vidas >> pts >> velY) {
-								std::string nomeJog;
-								std::getline(iss >> std::ws, nomeJog);
-								Jogador& alvo = (idJog == 2) ? jogadorDois : jogadorUm;
-								alvo.setNome(nomeJog);
-								alvo.setCoordenada({ x, y });
-								alvo.setNumVidas(vidas);
-								alvo.addPontos(pts);
-								alvo.setVelY(velY);
-								alvo.reiniciarRelogio();
-							}
-						}
-						else if (tipo == "PLATAFORMA") {
-							float x = 0.f, y = 0.f, larg = 160.f;
-							if (iss >> x >> y >> larg) {
-								auto* pPlat = new Obstaculos::Plataforma({ x, y }, larg);
-								if (pPlat->getFigura())
-									faseAtual->plataformasCriadas.push_back(pPlat->getFigura()->getGlobalBounds());
-								faseAtual->entidades.inserir(pPlat);
-								faseAtual->gc.incluirObstaculo(pPlat);
-							}
-						}
-						else if (tipo == "GELO") {
-							float x = 0.f, y = 0.f, atrito = 0.4f;
-							if (iss >> x >> y >> atrito) {
-								auto* pGelo = new Obstaculos::Gelo({ x, y }, atrito);
-								faseAtual->entidades.inserir(pGelo);
-								faseAtual->gc.incluirObstaculo(pGelo);
-							}
-						}
-						else if (tipo == "LAVA") {
-							float x = 0.f, y = 0.f;
-							short dano = 1;
-							if (iss >> x >> y >> dano) {
-								auto* pLava = new Obstaculos::Lava({ x, y }, dano);
-								faseAtual->entidades.inserir(pLava);
-								faseAtual->gc.incluirObstaculo(pLava);
-							}
-						}
-						else if (tipo == "ESQUELETO") {
-							float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f;
-							int vidas = 1;
-							if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX) {
-								auto* pEsq = new Esqueleto({ x, y });
-								pEsq->setNumVidas(vidas);
-								pEsq->setVelocidade(vel);
-								pEsq->setVelY(velY);
-								pEsq->setLimitesPatrulha(minX, maxX);
-								faseAtual->entidades.inserir(pEsq);
-								faseAtual->gc.incluirInimigo(pEsq);
-							}
-						}
-						else if (tipo == "GOBLIN") {
-							float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f, raio = 1200.f;
-							int vidas = 2;
-							if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX >> raio) {
-								auto* pGob = new Goblin({ x, y }, raio);
-								pGob->setNumVidas(vidas);
-								pGob->setVelocidade(vel);
-								pGob->setVelY(velY);
-								pGob->setLimitesPatrulha(minX, maxX);
-								pGob->setAlvo(&jogadorUm);
-								faseAtual->entidades.inserir(pGob);
-								faseAtual->gc.incluirInimigo(pGob);
-							}
-						}
-						else if (tipo == "SENHOR") {
-							float x = 0.f, y = 0.f, vel = 0.f, velY = 0.f, minX = 10.f, maxX = 790.f;
-							int vidas = 3;
-							if (iss >> x >> y >> vidas >> vel >> velY >> minX >> maxX) {
-								auto* pMago = new SenhorTemebroso({ x, y });
-								pMago->setNumVidas(vidas);
-								pMago->setVelocidade(vel);
-								pMago->setVelY(velY);
-								pMago->setLimitesPatrulha(minX, maxX);
-								pMago->setAlvo(&jogadorUm);
-								faseAtual->entidades.inserir(pMago);
-								faseAtual->gc.incluirInimigo(pMago);
-							}
-						}
-						else if (tipo == "PROJETIL") {
-							float x = 0.f, y = 0.f, velX = 480.f;
-							int ehJog = 1, dano = 1, idDono = 0;
-							if (iss >> x >> y >> velX >> ehJog >> dano >> idDono) {
-								Jogador* pDono = nullptr;
-								if (idDono == 1)
-									pDono = &jogadorUm;
-								else if (idDono == 2 && doisJogadores)
-									pDono = &jogadorDois;
-
-								std::string caminhoTex = (ehJog != 0)
-									? "assets/bola_fogo_jogador.png"
-									: "assets/bola_fogo_mago_tenebroso.png";
-								auto* pProj = new Projetil({ x, y }, velX, ehJog != 0, dano, caminhoTex, pDono);
-								pProj->lancar();
-								faseAtual->incluirProjetil(pProj);
-							}
-						}
-					}
-
-					menu.ocultar();
-					menu.ocultarFimFase1();
-					menu.ocultarConfirmacaoSaida();
-					menuAtivo = false;
+					carregarJogo();
 					break;
-				}
 
 				case OpcaoMenu::Iniciar1Jogador:
 					iniciarFase(faseSelecionada, false);

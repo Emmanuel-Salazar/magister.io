@@ -47,7 +47,7 @@ namespace Magisterio::Entidades::Personagens {
 		explicit Jogador(int numJogador);
 		~Jogador() override;
 
-		void mover(float deltaTime);
+		void mover() override;
 		void atacar();
 		Entidades::Projetil* dispararProjetil();
 		void executar() override;

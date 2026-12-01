@@ -3,7 +3,6 @@
 #ifndef _ENTE_HPP_
 #define _ENTE_HPP_
 
-#include "Coordenada.hpp"
 #include "stdafx.hpp"
 
 namespace Magisterio {
@@ -24,8 +23,6 @@ namespace Magisterio {
 		static Gerenciadores::GerenciadorGrafico* pGG;
 		sf::Sprite* figura;
 		static int cont;
-		Coordenada coordenada;
-		Coordenada coordAnt;
 
 		sf::Texture* carregarTextura(const std::string& caminho);
 
@@ -42,10 +39,6 @@ namespace Magisterio {
 		 //sobrecarga?
 		 void desenhar();
 		 virtual void desenhar(sf::RenderTarget& destino);
-		 
-		 sf::Vector2f getCoordenada() const;
-		 sf::Vector2f getCoordAnt() const;
-		 void setCoordenada(sf::Vector2f novaCoordenada);
 	};
 }
 #endif

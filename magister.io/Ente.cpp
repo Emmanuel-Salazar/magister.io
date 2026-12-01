@@ -49,26 +49,6 @@ sf::Sprite* Ente::getFigura() const
 
 void Ente::desenhar(sf::RenderTarget& destino) {
 	if (figura) {
-		figura->setPosition(coordenada.getPosicao());
 		destino.draw(*figura);
 	}
-}
-
-sf::Vector2f Ente::getCoordenada() const
-{
-	return coordenada.getPosicao();
-}
-
-void Ente::setCoordenada(sf::Vector2f novaCoordenada)
-{
-	coordAnt.setPosicao(coordenada.getPosicao());
-	coordenada.setPosicao(novaCoordenada);
-
-	if (figura)
-		figura->setPosition(novaCoordenada);
-}
-
-sf::Vector2f Ente::getCoordAnt() const
-{
-	return coordAnt.getPosicao();
 }

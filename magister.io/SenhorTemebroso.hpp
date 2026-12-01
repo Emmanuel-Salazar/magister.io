@@ -25,7 +25,7 @@ namespace Magisterio::Entidades::Personagens {
         SenhorTemebroso(sf::Vector2f pos = sf::Vector2f(0.f, 0.f));
         ~SenhorTemebroso() override;
         void executar() override;
-        void perseguir();
+        void mover() override;
         void salvar() override;
         short getForca() const;
         Entidades::Projetil* tentarDisparar(Jogador* pAlvoAtual);

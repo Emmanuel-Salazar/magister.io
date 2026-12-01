@@ -15,6 +15,7 @@ namespace Magisterio::Entidades::Personagens {
         float velocidade;
         float velY;
         const float gravidade;
+        int direcaoX;
         sf::Clock relogioPiscaDano;
         bool sofrendoDano;
 
@@ -25,6 +26,7 @@ namespace Magisterio::Entidades::Personagens {
 
         virtual void executar() = 0;
         virtual void salvar() = 0;
+        virtual void mover() = 0;
 
         void desenhar(sf::RenderTarget& destino) override;
 

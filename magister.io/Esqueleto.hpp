@@ -20,6 +20,7 @@ namespace Magisterio::Entidades::Personagens {
         ~Esqueleto() override;
 
         void executar() override;
+        void mover() override;
         void salvar() override;
         void danificar(Jogador* pJogador) override;
     };
