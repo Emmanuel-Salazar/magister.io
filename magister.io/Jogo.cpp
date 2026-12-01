@@ -369,6 +369,10 @@ void Magisterio::Jogo::executar()
 					menu.mostrarRanking();
 					break;
 
+				case OpcaoMenu::ComoJogar:
+					menu.mostrarComoJogar();
+					break;
+
 				case OpcaoMenu::Retomar:
 					menu.ocultar();
 					menuAtivo = false;
