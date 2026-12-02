@@ -32,7 +32,8 @@ namespace Magisterio {
         Principal,
         SelecaoJogadores,
         EntradaNomes,
-        Ranking
+        Ranking,
+        ComoJogar
     };
 
     class Menu : public Ente {
@@ -88,6 +89,9 @@ namespace Magisterio {
         std::optional<sf::Text> textoTituloRanking;
         std::optional<sf::Text> textoVoltarRanking;
 
+        // Tela de como jogar
+        std::optional<sf::Sprite> spriteComoJogar;
+
         sf::RectangleShape fundoConfirmacao;
         sf::RectangleShape caixaConfirmacao;
         sf::RectangleShape botaoRecusar;
@@ -121,6 +125,7 @@ namespace Magisterio {
         void mostrarSelecaoJogadores();
         void mostrarEntradaNomes(bool doisJogadores);
         void mostrarRanking();
+        void mostrarComoJogar();
         void voltarPrincipal();
         const std::string& getNomeJogador1() const;
         const std::string& getNomeJogador2() const;

@@ -1,13 +1,14 @@
 # magister.io
-Autores: 
-Emmaunel Salazar;
-Gabriel Shai;
+[===========================================================================================]
 
-Tarefeas a desenvolver:
-1.	Tornar Fase, Personagem e Inimigo abstratas.
-2.	Adicionar as listas ao GerenciadorColisoes.
-3.	Ligar Fase ao GerenciadorColisoes.
-4.	Implementar colisıes b·sicas.
-5.	Adicionar texto ao menu.
-6.	Adicionar obst·culos e inimigos ‡ cena.
-7.	Decidir se o loop deve permanecer no Jogo.cpp ou voltar ao GerenciadorGrafico.
+ Projeto desenvolvido por Gabriel Shai e Emmanuel Salazar
+
+ *  Sistema Operacional                   : Windows 11 (x64)
+ *  IDE                                   : Microsoft Visual Studio Community (v18)
+ *  Linguagem / Padr√£o                    : C++17
+ *  Arquitetura                           : x64 (64 bits)
+ *  Compilador                            : MSVC 14.51.36231
+ *  Conjunto de Ferramentas da Plataforma : v145 (Microsoft C++ Build Tools)
+ *  Windows SDK                           : 10.0
+ *  Biblioteca Gr√°fica                    : SFML 3.1.0
+[===========================================================================================]

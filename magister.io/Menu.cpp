@@ -54,6 +54,14 @@ Menu::Menu()
         figura->setScale({ escalaX, escalaY });
     }
 
+    sf::Texture* texturaComoJogar = carregarTextura("assets/como_jogar.png");
+    if (texturaComoJogar) {
+        spriteComoJogar.emplace(*texturaComoJogar);
+        float escalaX = 800.f / static_cast<float>(texturaComoJogar->getSize().x);
+        float escalaY = 600.f / static_cast<float>(texturaComoJogar->getSize().y);
+        spriteComoJogar->setScale({ escalaX, escalaY });
+    }
+
     // Menu principal (6 botoes)
     botaoFase1.setPosition({ 250.f, 115.f });
     botaoFase2.setPosition({ 250.f, 185.f });
@@ -307,6 +315,11 @@ void Menu::mostrarRanking()
     telaAtual = TelaMenu::Ranking;
 }
 
+void Menu::mostrarComoJogar()
+{
+    telaAtual = TelaMenu::ComoJogar;
+}
+
 void Menu::voltarPrincipal()
 {
     telaAtual = TelaMenu::Principal;
@@ -471,6 +484,17 @@ OpcaoMenu Menu::processarEvento(const sf::Event& evento)
         return OpcaoMenu::Nenhuma;
     }
 
+    // --- TELA DE COMO JOGAR ---
+    if (telaAtual == TelaMenu::ComoJogar)
+    {
+        if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>())
+        {
+            if (tecla->code == sf::Keyboard::Key::Escape)
+                voltarPrincipal();
+        }
+        return OpcaoMenu::Nenhuma;
+    }
+
     // --- MENU PRINCIPAL ---
     if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>())
     {
@@ -571,6 +595,15 @@ void Menu::desenhar(sf::RenderTarget& destino)
 {
     if (!visivel)
         return;
+
+    if (telaAtual == TelaMenu::ComoJogar)
+    {
+        if (spriteComoJogar.has_value())
+            destino.draw(*spriteComoJogar);
+        else if (figura)
+            destino.draw(*figura);
+        return;
+    }
 
     if (figura)
         destino.draw(*figura);
